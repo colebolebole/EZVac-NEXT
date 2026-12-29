@@ -2,7 +2,7 @@
 
 <img width="720" alt="EZvac" src="docs/assets/ezvac-animated.svg" />
 
-# EZvac with Ovens
+# EZVac-NEXT
 
 Heating, cooling, indoor climate and working ovens for Minecraft servers.
 
