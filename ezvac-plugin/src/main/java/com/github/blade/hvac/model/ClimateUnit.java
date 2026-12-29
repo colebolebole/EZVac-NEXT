@@ -25,7 +25,7 @@ import java.util.Objects;
  *
  * <p>The control logic is pure, so it can be tested without a server.
  */
-public abstract sealed class ClimateUnit permits Dehumidifier, Humidifier, AirPurifier, Refrigerator {
+public abstract sealed class ClimateUnit permits Dehumidifier, Humidifier, AirPurifier, Refrigerator, Oven {
     public enum Kind {
         DEHUMIDIFIER("Dehumidifier"), HUMIDIFIER("Humidifier"), AIR_PURIFIER("Air purifier"),
         /** BETA 1.0 Pilot 7. */
@@ -33,7 +33,9 @@ public abstract sealed class ClimateUnit permits Dehumidifier, Humidifier, AirPu
         /** BETA 1.0 Pilot 7: a refrigerator, a freezer barrel with a fridge barrel on top of it. */
         FRIDGE_FREEZER("Refrigerator"),
         /** BETA 1.0 Pilot 7: a barrel with the sign on it, seven slots and a chiller box. */
-        MINI_FRIDGE("Mini fridge");
+        MINI_FRIDGE("Mini fridge"),
+        /** A furnace with the sign on it, and a blast furnace, whose fan makes it a convection oven. */
+        OVEN("Oven"), CONVECTION_OVEN("Convection oven");
 
         private final String displayName;
         Kind(String displayName) { this.displayName = displayName; }

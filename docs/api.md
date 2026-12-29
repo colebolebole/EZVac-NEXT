@@ -1,6 +1,6 @@
 # The EZvac API
 
-**EZvac BETA 1.2 includes API 1.14.** A Paper plugin can read the climate
+**This version of EZvac includes API 1.15** (BETA 1.2 has 1.14). A Paper plugin can read the climate
 at a location, show readings on the [HUD](#hud-sections) and
 [control devices](#controlling-devices). It can also [let players build
 and link devices](#letting-players-build) without giving them operator
@@ -88,6 +88,7 @@ server runs.
 | `dailyMeanAirF(world, x, y, z)` | Today's average outdoor air at a block: halfway between its noon and midnight, with the season, a planned heat wave or cold snap, the weather and the height counted. Snow on the ground answers to it, so a cold night's snow outlasts a mild morning (1.9) |
 | `systemSpace(world, system)` | The space a system fills as EZvac last mapped it: its `edge` (blocks beside something outside it, at most a few thousand) and its `openings` (blocks of its air beside open sky: the doorways, windows and holes it leaks through). Empty until it is mapped (1.10) |
 | `ThermostatView.modeSince()`, `lastRun()`, `timeInMode()` | When it went into its mode, in real time ("Heating since 14:02"), its last finished heating or cooling run with when it started and ended ("Last heated 14:02 to 14:20"), and how long it has been in its mode. Saved, so they hold across restarts. EZvac keeps only the current mode and the last run; for a full history, log `ThermostatModeChangeEvent` (1.13) |
+| `oven()` on `ClimateUnitView` | An oven's `OvenView`: whether it's baking, how far the food is (0 to 1) and whether anyone has it open. Empty for everything else. `State.RUNNING` only means its element is on. When something finishes baking, EZvac fires Bukkit's own `FurnaceSmeltEvent` for the oven's block, with the smoking recipe; cancel it and the food stays raw and bakes again (1.15) |
 | `loaded()` on `ThermostatView`, `EquipmentView` and `ClimateUnitView` | Whether the device's chunk is loaded. False, EZvac runs it from what it last saw there (where `simulation.unloaded-devices` is on, the default): a web or phone dashboard can control and watch a house nobody is near (1.13) |
 | `storageTemperatureF(world, x, y, z)` | How cold it is inside a container at a block: an EZvac fridge's, refrigerator's or freezer's inside, else the air there. NaN where the chunk isn't loaded. EZvac spoils nothing itself; an addon can keep food by it (1.12). With a fifth argument, `slot`, it's that slot's: different only in a mini fridge's chiller box (1.12) |
 | `HudContext.gauge(fraction, colorAt)` | For an addon's HUD section: a meter drawn exactly as EZvac's feels-like bar, the gauge coloured along its own scale with the marker where the value stands (or filled blocks, by `hud.bar.style`) (1.11) |
@@ -177,6 +178,7 @@ completes.
 | `setProfile(position, profile)` | the system of a thermostat or a linked settings panel |
 | `setPowered(position, on)` | a dehumidifier, humidifier, air purifier, or refrigeration appliance |
 | `setSetpoint(position, value)` | a dehumidifier's or humidifier's % RH (to its nearest preset); a fridge's, mini fridge's or deep freezer's °F; a refrigerator's freezer's °F |
+| `setSetpoint(position, f)` | an oven's °F, 200 to 500 (1.15) |
 | `setFridgeSetpoint(position, f)` | a refrigerator's fridge |
 | `setFan(position, fan)` | an air purifier: `LOW`, `MEDIUM`, `HIGH` or `AUTO` |
 | `startDefrost(position)` | a deep freezer, or a refrigerator's freezer |
@@ -472,6 +474,7 @@ BETA 1.1 both ship API 1.13.
 | API | First EZvac tag | Additions |
 | --- | --- | --- |
 | 1.14 | `BETA-1.2` | `EzvacBuild`, `BuildResult`, `DeviceLinkEvent`, `deviceAt()`, `EzvacLinkTool.newTool()` and `ControlSource.Origin.MENU` |
+| 1.15 | next release | `ClimateUnitView.Kind` `OVEN` and `CONVECTION_OVEN`, with `insideF()` and `oven()` (`OvenView`) |
 | 1.13 | `BETA-1.0-P8` | Thermostat run history and timing, plus `loaded()` on thermostat, equipment and climate unit views |
 | 1.12 | `BETA-1.0-P7` | Refrigeration, `storageTemperatureF()`, `EzvacControl`, `DeviceControlEvent` and target changes from plugins and screens |
 | 1.11 | `BETA-1.0-P6` | `setShowsWeather()` and `HudContext.gauge()` |

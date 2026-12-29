@@ -21,7 +21,7 @@ public record ClimateSettings(Weather weather, Humidity humidity, Dehumidifier d
                               Humidifier humidifier, Variance variance, BiomeBlend biomeBlend,
                               Seasons seasons, Altitude altitude, Underground underground, Biomes biomes,
                               AirQualitySettings airQuality, WindSettings wind, FeelsLike feelsLike,
-                              RefrigerationSettings refrigeration) {
+                              RefrigerationSettings refrigeration, OvenSettings ovens) {
     /**
      * How warm it feels in the sun (BETA 1.0 Pilot 4): only the feels-like
      * of readings at a spot changes, never the air temperature.
@@ -373,7 +373,8 @@ public record ClimateSettings(Weather weather, Humidity humidity, Dehumidifier d
                 AirQualitySettings.defaults(),
                 WindSettings.defaults(),
                 new FeelsLike(true, 1.0),
-                RefrigerationSettings.defaults());
+                RefrigerationSettings.defaults(),
+                OvenSettings.defaults());
     }
 
     /** Reads strictly: a value out of range throws. */
@@ -472,7 +473,8 @@ public record ClimateSettings(Weather weather, Humidity humidity, Dehumidifier d
                 section("feels-like", defaults.feelsLike, warn, () -> new FeelsLike(
                         config.getBoolean("feels-like.sun", defaults.feelsLike.sun()),
                         config.getDouble("feels-like.sun-strength", defaults.feelsLike.sunStrength()))),
-                RefrigerationSettings.load(config, warn));
+                RefrigerationSettings.load(config, warn),
+                OvenSettings.load(config, warn));
     }
 
     /**

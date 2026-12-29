@@ -91,7 +91,8 @@ at the same rate its moisture does. On top of that:
   furnace.
   - **A bigger room dilutes it;** a small one concentrates it, up to four
     times.
-  - **A doused campfire or an unlit furnace adds nothing.**
+  - **A doused campfire or an unlit furnace adds nothing,** nor does an
+    [oven](ovens.md), which is electric.
   - **Torches and lanterns add a little each**, soul and
     copper ones too: a room lit by dozens of them gets a bit hazy. Redstone
     torches don't burn, so they never count, and neither do EZvac's own

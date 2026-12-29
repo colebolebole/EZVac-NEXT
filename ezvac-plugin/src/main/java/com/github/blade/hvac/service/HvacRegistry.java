@@ -43,7 +43,8 @@ public final class HvacRegistry {
 
     public enum DeviceKind {
         THERMOSTAT, EQUIPMENT, VENT, THERMOMETER, RPM_MONITOR, SETTINGS_PANEL, DEHUMIDIFIER, HUMIDIFIER,
-        AIR_PURIFIER, SENSOR, SENSOR_HUB, WEATHER_STATION, FRIDGE, FREEZER, FRIDGE_FREEZER, MINI_FRIDGE, NONE
+        AIR_PURIFIER, SENSOR, SENSOR_HUB, WEATHER_STATION, FRIDGE, FREEZER, FRIDGE_FREEZER, MINI_FRIDGE,
+        OVEN, NONE
     }
 
     /**
@@ -95,7 +96,7 @@ public final class HvacRegistry {
             "thermostats", "equipment", "cleanup", "vents",
             "thermometers", "rpmMonitors", "settingsPanels", "dehumidifiers", "humidifiers",
             "purifiers", "sensors", "sensorHubs", "weatherStations", "fridges", "freezers", "fridgeFreezers",
-            "miniFridges");
+            "miniFridges", "ovens");
 
     private final Host host;
     private final HvacSettings settings;
@@ -116,6 +117,8 @@ public final class HvacRegistry {
     private final Map<BlockKey, Freezer> freezers = new HashMap<>();
     private final Map<BlockKey, FridgeFreezer> fridgeFreezers = new HashMap<>();
     private final Map<BlockKey, MiniFridge> miniFridges = new HashMap<>();
+    /** Conventional and convection ovens, keyed by control sign. */
+    private final Map<BlockKey, Oven> ovens = new HashMap<>();
     /** Keyed by button. */
     private final Map<BlockKey, Sensor> sensors = new HashMap<>();
     /** Keyed by sign. Few per world, so lookups by linked sensor simply scan them. */
@@ -267,6 +270,8 @@ public final class HvacRegistry {
                 value -> loadByPosition(fridgeFreezers, "fridgeFreezers", value.position(), value, value.toMap()));
         readSection(configuration, "miniFridges", withUnloaded(MiniFridge::fromMap),
                 value -> loadByPosition(miniFridges, "miniFridges", value.position(), value, value.toMap()));
+        readSection(configuration, "ovens", withUnloaded(Oven::fromMap),
+                value -> loadByPosition(ovens, "ovens", value.position(), value, value.toMap()));
         readSection(configuration, "sensors", Sensor::fromMap,
                 value -> loadByPosition(sensors, "sensors", value.position(), value, value.toMap()));
         readSection(configuration, "sensorHubs", SensorHub::fromMap,
@@ -548,6 +553,7 @@ public final class HvacRegistry {
         write(configuration, "freezers", freezers.values(), Freezer::position, Freezer::toMap);
         write(configuration, "fridgeFreezers", fridgeFreezers.values(), FridgeFreezer::position, FridgeFreezer::toMap);
         write(configuration, "miniFridges", miniFridges.values(), MiniFridge::position, MiniFridge::toMap);
+        write(configuration, "ovens", ovens.values(), Oven::position, Oven::toMap);
         write(configuration, "sensors", sensors.values(), Sensor::position, Sensor::toMap);
         write(configuration, "sensorHubs", sensorHubs.values(), SensorHub::position, SensorHub::toMap);
         write(configuration, "weatherStations", weatherStations.values(), WeatherStation::position,
@@ -699,6 +705,7 @@ public final class HvacRegistry {
         removeUnitConflicts(freezers, occupied, "freezers");
         removeUnitConflicts(fridgeFreezers, occupied, "fridgeFreezers");
         removeUnitConflicts(miniFridges, occupied, "miniFridges");
+        removeUnitConflicts(ovens, occupied, "ovens");
         removePositionConflicts(sensors, occupied, "sensors", Sensor::toMap);
         removePositionConflicts(sensorHubs, occupied, "sensorHubs", SensorHub::toMap);
         removePositionConflicts(weatherStations, occupied, "weatherStations", WeatherStation::toMap);
@@ -780,13 +787,17 @@ public final class HvacRegistry {
     public Refrigerator refrigeratorAt(BlockKey key) {
         return climateUnitAt(key) instanceof Refrigerator refrigerator ? refrigerator : null;
     }
-    /** Every dehumidifier, humidifier, air purifier, fridge and freezer, ordered by sign position. */
+    public Collection<Oven> ovens() { return Collections.unmodifiableCollection(ovens.values()); }
+    /** The oven whose sign, iron block or furnace is at this block, or null. */
+    public Oven ovenAt(BlockKey key) { return climateUnitAt(key) instanceof Oven oven ? oven : null; }
+    /** Every dehumidifier, humidifier, air purifier, fridge, freezer and oven, ordered by sign position. */
     public List<ClimateUnit> climateUnits() {
         List<ClimateUnit> units = new ArrayList<>(dehumidifiers.size() + humidifiers.size() + purifiers.size()
-                + fridges.size() + freezers.size() + fridgeFreezers.size() + miniFridges.size());
+                + fridges.size() + freezers.size() + fridgeFreezers.size() + miniFridges.size() + ovens.size());
         units.addAll(dehumidifiers.values());
         units.addAll(humidifiers.values());
         units.addAll(purifiers.values());
+        units.addAll(ovens.values());
         units.addAll(fridges.values());
         units.addAll(freezers.values());
         units.addAll(fridgeFreezers.values());
@@ -811,7 +822,8 @@ public final class HvacRegistry {
     }
     public boolean hasClimateUnits() {
         return !dehumidifiers.isEmpty() || !humidifiers.isEmpty() || !purifiers.isEmpty() || !fridges.isEmpty()
-                || !freezers.isEmpty() || !fridgeFreezers.isEmpty() || !miniFridges.isEmpty();
+                || !freezers.isEmpty() || !fridgeFreezers.isEmpty() || !miniFridges.isEmpty()
+                || !ovens.isEmpty();
     }
     /** The unit whose sign, iron block or other block (water, filter) is at this block, or null. */
     public ClimateUnit climateUnitAt(BlockKey key) {
@@ -822,6 +834,7 @@ public final class HvacRegistry {
         if (value == null) value = freezers.get(key);
         if (value == null) value = fridgeFreezers.get(key);
         if (value == null) value = miniFridges.get(key);
+        if (value == null) value = ovens.get(key);
         return value != null ? value : unitParts.get(key);
     }
     /** The dehumidifier any of whose blocks is at this block, or null. */
@@ -1039,6 +1052,7 @@ public final class HvacRegistry {
             case FridgeFreezer ignored -> DeviceKind.FRIDGE_FREEZER;
             case MiniFridge ignored -> DeviceKind.MINI_FRIDGE;
             case Freezer ignored -> DeviceKind.FREEZER;
+            case Oven ignored -> DeviceKind.OVEN;
         };
         if (sensors.containsKey(key)) return DeviceKind.SENSOR;
         if (sensorHubs.containsKey(key)) return DeviceKind.SENSOR_HUB;
@@ -1205,6 +1219,7 @@ public final class HvacRegistry {
             case FridgeFreezer both -> fridgeFreezers.put(unit.position(), both);
             case MiniFridge mini -> miniFridges.put(unit.position(), mini);
             case Freezer freezer -> freezers.put(unit.position(), freezer);
+            case Oven oven -> ovens.put(unit.position(), oven);
         }
         indexUnit(unit);
         dirty = true;
@@ -1222,6 +1237,7 @@ public final class HvacRegistry {
         freezers.remove(value.position(), value);
         fridgeFreezers.remove(value.position(), value);
         miniFridges.remove(value.position(), value);
+        ovens.remove(value.position(), value);
         unindexUnit(value);
         value.setPartWater(false);   // a removed unit never leaves water behind
         dirty = true;
@@ -1548,6 +1564,7 @@ public final class HvacRegistry {
         pruneUnits(freezers.values().iterator(), removedUnits, mine);
         pruneUnits(fridgeFreezers.values().iterator(), removedUnits, mine);
         pruneUnits(miniFridges.values().iterator(), removedUnits, mine);
+        pruneUnits(ovens.values().iterator(), removedUnits, mine);
         removed += removedUnits.size();
         removedUnits.forEach(unit -> removed(unit, DeviceObserver.Cause.MISSING));
         removed += pruneSigns(sensorHubs.values().iterator(), SensorHub::position, mine);
@@ -1632,7 +1649,7 @@ public final class HvacRegistry {
         rpmMonitors.clear(); settingsPanels.clear(); pendingCleanup.clear(); preservedRecords.clear();
         nextSystem = 1;
         dehumidifiers.clear(); humidifiers.clear(); purifiers.clear(); sensors.clear(); sensorHubs.clear();
-        fridges.clear(); freezers.clear(); fridgeFreezers.clear(); miniFridges.clear();
+        fridges.clear(); freezers.clear(); fridgeFreezers.clear(); miniFridges.clear(); ovens.clear();
         weatherStations.clear();
         rebuildIndexes();
         dirty = false;
@@ -1787,6 +1804,7 @@ public final class HvacRegistry {
         freezers.values().forEach(this::indexUnit);
         fridgeFreezers.values().forEach(this::indexUnit);
         miniFridges.values().forEach(this::indexUnit);
+        ovens.values().forEach(this::indexUnit);
     }
 
     /**

@@ -238,7 +238,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         if (args.length < 2) {
             player.sendMessage(usage("/hvac create <thermostat|poolthermostat|heatpump|ac"
                     + "|furnace|boiler|poolheatpump|thermometer|hygrometer|thermohygrometer|rpmmonitor"
-                    + "|settingspanel|dehumidifier|humidifier|purifier|fridge|deepfreezer|refrigerator|minifridge|airmonitor> ...")
+                    + "|settingspanel|dehumidifier|humidifier|purifier|fridge|deepfreezer|refrigerator|minifridge|oven|airmonitor> ...")
                     .component());
             return;
         }
@@ -350,6 +350,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
             case "refrigerator", "fridge-freezer", "fridgefreezer", "combo" ->
                     createFridgeFreezer(player, block, position, args);
             case "minifridge", "mini-fridge", "mini" -> createMiniFridge(player, block, position, args);
+            case "oven", "convectionoven", "convection-oven" -> createOven(player, block, position, args);
             case "sensor" -> {
                 Sensor.Kind reads = Sensor.forButton(block.getType());
                 if (reads == null)
@@ -469,6 +470,12 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         registry.addClimateUnit(unit);
         airflow.invalidate(ZoneId.of(unit));
         displays.refreshClimateUnit(unit, true);
+        if (unit instanceof Oven oven) {
+            player.sendMessage(Lang.message(oven.convection() ? "command.create.oven.convection"
+                    : "command.create.oven.conventional", arg("name", unit.label()),
+                    arg("setpoint", settings.units().format(oven.setpoint(), 0))));
+            return;
+        }
         if (unit instanceof MiniFridge mini) {
             plugin.frost().showWalls(mini);
             player.sendMessage(Lang.message("command.create.mini-fridge", arg("name", unit.label()),
@@ -573,6 +580,28 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         String label = args.length >= 3 ? args[2] : Lang.text("names.default.mini-fridge");
         registerUnit(player, new MiniFridge(position, BlockKey.of(barrel.getLocation()), label,
                 units.climate().refrigeration().fridgeDefaultF()));
+    }
+
+    /**
+     * An oven: an iron block with the control sign on its side and a furnace
+     * on top, or a blast furnace, which makes it a convection oven. The block
+     * decides, whatever it was asked for by.
+     */
+    private void createOven(Player player, Block sign, BlockKey position, String[] args) {
+        requireSign(sign);
+        if (!(sign.getBlockData() instanceof WallSign wall))
+            throw new UserError("command.create.humidifier.wall-sign");
+        Block iron = sign.getRelative(wall.getFacing().getOppositeFace());
+        if (iron.getType() != Material.IRON_BLOCK)
+            throw new UserError("command.create.humidifier.iron");
+        Block block = iron.getRelative(BlockFace.UP);
+        if (!Oven.isOvenBlock(block.getType())) throw new UserError("command.create.oven.block");
+        boolean convection = block.getType() == Material.BLAST_FURNACE;
+        requireSwitchedOn(convection ? DeviceKind.CONVECTION_OVEN : DeviceKind.OVEN);
+        String label = args.length >= 3 ? args[2] : Lang.text("names.default.oven");
+        registerUnit(player, new Oven(position, BlockKey.of(iron.getLocation()),
+                BlockKey.of(block.getLocation()), label, convection,
+                units.climate().ovens().defaultF()));
     }
 
     /** Kinds switched off in /hvac quicksettings can't be made (BETA 1.0). */
@@ -1358,6 +1387,10 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
             showRefrigerator(player, refrigerator);
             return;
         }
+        if (unit instanceof Oven oven) {
+            showOven(player, oven);
+            return;
+        }
         String space = servedSpace(unit.servedSystem());
         double humidity = unit.lastHumidity();
         player.sendMessage(Lang.message(unit instanceof Dehumidifier ? "command.climate-unit.drying"
@@ -1400,6 +1433,22 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(Lang.message(freezer.autoDefrost() && freezer.frost() >= units.climate().refrigeration().autoDefrostAt()
                 ? "command.frost.set-defrosts" : "command.frost.set", arg("name", freezer.label()),
                 arg("frost", Math.round(freezer.frost() * 100))));
+    }
+
+    /** An oven: its inside, setpoint and what it's doing, the room it warms, and how fast it bakes. */
+    private void showOven(Player player, Oven oven) {
+        String room = oven.servedSystem() == null ? Lang.text("command.fridge.room-outside")
+                : Lang.text("command.fridge.room-system", arg("system",
+                SystemNames.label(registry, oven.servedSystem())));
+        player.sendMessage(Lang.message("command.fridge.title", arg("kind", oven.kind().displayName()),
+                arg("name", oven.label()), arg("room", room)));
+        player.sendMessage(Lang.message("command.fridge.inside",
+                arg("inside", Double.isFinite(oven.insideF()) ? settings.units().format(oven.insideF(), 0)
+                        : Lang.text("command.fridge.unmeasured")),
+                arg("setpoint", settings.units().format(oven.setpoint(), 0)),
+                arg("activity", DisplayService.word(oven.activity()))));
+        player.sendMessage(Lang.message("command.oven.pace",
+                arg("percent", Math.round(oven.bakeRate(units.climate().ovens()) * 100))));
     }
 
     /** A fridge or freezer (BETA 1.0 Pilot 7): its inside, setpoint, what it's doing, and the room it warms. */
@@ -1633,7 +1682,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
                 case "create" -> filter(args[1], "thermostat", "poolthermostat", "heatpump",
                         "ac", "furnace", "boiler", "poolheatpump", "thermometer", "hygrometer",
                         "thermohygrometer", "airmonitor", "rpmmonitor", "settingspanel", "dehumidifier",
-                        "humidifier", "purifier", "fridge", "deepfreezer", "refrigerator", "minifridge", "sensor", "sensor-hub",
+                        "humidifier", "purifier", "fridge", "deepfreezer", "refrigerator", "minifridge", "oven", "sensor", "sensor-hub",
                         "weatherstation");
                 case "thermostat" -> filter(args[1], "set", "enable", "disable", "info");
                 case "equipment" -> filter(args[1], "enable", "disable", "tier", "info");

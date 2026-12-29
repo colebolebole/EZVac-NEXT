@@ -34,7 +34,7 @@ class ApiBetaTest {
 
     @Test
     void theApiIsVersion19() {
-        assertEquals("1.14", EzvacApi.API_VERSION);
+        assertEquals("1.15", EzvacApi.API_VERSION);
     }
 
     @Test

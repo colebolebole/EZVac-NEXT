@@ -11,6 +11,7 @@ import com.github.blade.hvac.gui.ControlMenus;
 import com.github.blade.hvac.integration.api.ApiEvents;
 import com.github.blade.hvac.integration.api.ApiViews;
 import com.github.blade.hvac.integration.api.EzvacApiImpl;
+import com.github.blade.hvac.model.BlockKey;
 import com.github.blade.hvac.model.EquipmentUnit;
 import com.github.blade.hvac.hud.ClimateHudService;
 import com.github.blade.hvac.integration.placeholderapi.PlaceholderApiBridge;
@@ -136,7 +137,8 @@ public final class HvacPlugin extends JavaPlugin {
                     new WindService(climate.wind(), seasons, new RegionClimate(climate, getLogger()::warning)));
             airflow = new AirflowService(registry, outdoor, settings);
             // Smoke from fires out in the open (BETA 1.0 Pilot 4): their sources are learned as chunks load.
-            outdoorSmoke = new OutdoorSmokeService(climate.airQuality(), airflow::roomSmokeCells);
+            outdoorSmoke = new OutdoorSmokeService(climate.airQuality(), airflow::roomSmokeCells,
+                    block -> registry.hasClimateUnits() && registry.ovenAt(BlockKey.of(block.getLocation())) != null);
             outdoor.setSmoke(outdoorSmoke);
             // An addon's weather plan (API 1.9), once one registers; until then Minecraft's own weather.
             outdoor.setPlannedWeather(new PlannedWeather(getLogger()::warning));
@@ -171,6 +173,9 @@ public final class HvacPlugin extends JavaPlugin {
             frost.start();
             getServer().getPluginManager().registerEvents(
                     new com.github.blade.hvac.listener.RefrigeratorListener(registry, units, displays, frost), this);
+            var ovens = new com.github.blade.hvac.service.OvenService(this, registry, units, displays);
+            getServer().getPluginManager().registerEvents(ovens, this);
+            ovens.start();
             menus = new ControlMenus(this, registry, displays, settings, climate);
             // Every change to a device by a plugin (API 1.12) or a screen button goes through one place.
             controls = new com.github.blade.hvac.integration.api.DeviceControls(this, registry, displays, settings,

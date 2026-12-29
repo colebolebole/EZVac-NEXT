@@ -14,11 +14,13 @@ import com.github.blade.hvac.model.AirPurifier;
 import com.github.blade.hvac.model.Freezer;
 import com.github.blade.hvac.model.FridgeFreezer;
 import com.github.blade.hvac.model.Refrigerator;
+import com.github.blade.hvac.config.OvenSettings;
 import com.github.blade.hvac.config.RefrigerationSettings;
 import com.github.blade.hvac.model.Attention;
 import com.github.blade.hvac.model.OperatingMode;
 import com.github.blade.hvac.model.ClimateUnit;
 import com.github.blade.hvac.model.OperatingProfile;
+import com.github.blade.hvac.model.Oven;
 import com.github.blade.hvac.model.SettingsPanel;
 import com.github.blade.hvac.model.Thermostat;
 import com.github.blade.hvac.service.AirText;
@@ -326,6 +328,10 @@ public final class ControlMenus implements Listener {
             drawRefrigerator(inventory, refrigerator);
             return;
         }
+        if (unit instanceof Oven oven) {
+            drawOven(inventory, oven);
+            return;
+        }
         inventory.setItem(HUMIDITY_RAISE, step(Material.BLACK_STAINED_GLASS_PANE, "+5%", NamedTextColor.WHITE));
         inventory.setItem(HUMIDITY_LOWER, step(Material.WHITE_STAINED_GLASS_PANE, "-5%", NamedTextColor.WHITE));
         int[] range = range(unit);
@@ -413,6 +419,23 @@ public final class ControlMenus implements Listener {
         }
     }
 
+    /** An oven: its setpoint 25 degrees at a time, its inside and what it is doing, and its power. */
+    private void drawOven(Inventory inventory, Oven oven) {
+        TemperatureUnit units = settings.units();
+        inventory.setItem(HUMIDITY_RAISE, step(Material.ORANGE_STAINED_GLASS_PANE,
+                Lang.text("menu.control.oven-hotter"), NamedTextColor.WHITE));
+        inventory.setItem(HUMIDITY_LOWER, step(Material.LIGHT_BLUE_STAINED_GLASS_PANE,
+                Lang.text("menu.control.oven-cooler"), NamedTextColor.WHITE));
+        inventory.setItem(INFO, item(oven.partMaterial(),
+                Lang.message("menu.control.set", arg("target", units.format(oven.setpoint(), 0))),
+                List.of(lore("menu.control.inside", arg("inside", Double.isFinite(oven.insideF())
+                                ? units.format(oven.insideF(), 0) : "--")),
+                        gray(com.github.blade.hvac.service.DisplayService.word(oven.activity())),
+                        lore("menu.control.range", arg("low", units.format(OvenSettings.MINIMUM_F, 0)),
+                                arg("high", units.format(OvenSettings.MAXIMUM_F, 0))))));
+        inventory.setItem(POWER, power(oven.powered(), oven.kind().displayName()));
+    }
+
     /** An air purifier's modes, along the top row. */
     private static final AirPurifier.Mode[] PURIFIER_MODES = AirPurifier.Mode.values();
     static final int[] PURIFIER_SLOTS = {1, 3, 5, 7};
@@ -432,6 +455,7 @@ public final class ControlMenus implements Listener {
             case FREEZER -> new int[] {RefrigerationSettings.FREEZER_MINIMUM_F, RefrigerationSettings.FREEZER_MAXIMUM_F};
             case FRIDGE_FREEZER -> new int[] {RefrigerationSettings.REFRIGERATOR_FREEZER_MINIMUM_F,
                     RefrigerationSettings.REFRIGERATOR_FREEZER_MAXIMUM_F};
+            case OVEN, CONVECTION_OVEN -> new int[] {OvenSettings.MINIMUM_F, OvenSettings.MAXIMUM_F};
         };
     }
 
@@ -540,6 +564,9 @@ public final class ControlMenus implements Listener {
             if (unit instanceof Refrigerator refrigerator) {
                 setpoint = Math.max(refrigerator.minimumF(), Math.min(refrigerator.maximumF(),
                         refrigerator.setpoint() + (raise ? 1 : -1)));
+            } else if (unit instanceof Oven) {
+                setpoint = Math.max(OvenSettings.MINIMUM_F, Math.min(OvenSettings.MAXIMUM_F,
+                        unit.setpoint() + (raise ? Oven.STEP_F : -Oven.STEP_F)));
             } else {
                 int[] range = range(unit);
                 setpoint = Setpoints.stepHumidity(unit.setpoint(), raise ? 5 : -5, range[0], range[1]);

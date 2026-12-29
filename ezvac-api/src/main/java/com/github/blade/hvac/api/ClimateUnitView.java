@@ -6,14 +6,14 @@ import java.util.OptionalDouble;
 
 /**
  * A dehumidifier, humidifier or, since 1.5, air purifier, or since 1.12 a
- * fridge or freezer, as it was when this view was made.
+ * fridge or freezer, or since 1.15 an oven, as it was when this view was made.
  *
  * @param label    its name
  * @param kind     which it is
  * @param position its sign
  * @param humidity the relative humidity of the space it works on, NaN before it first measured
  * @param setpoint the humidity it aims for, in percent; 0 for an air purifier, which has a fan mode; a fridge's
- *                 or freezer's temperature, in F (1.12)
+ *                 or freezer's temperature, in F (1.12); an oven's too (1.15)
  * @param powered  false when switched off
  * @param state    what it is doing
  * @param tank     a dehumidifier's tank, 0 to 1; 0 for the others
@@ -22,17 +22,19 @@ import java.util.OptionalDouble;
  * @param fanMode  an air purifier's mode (1.5): a fixed speed, or {@code AUTO}; empty for the others
  * @param fanSpeed the speed an air purifier runs at (1.5), never {@code AUTO}; empty for the others
  * @param insideF  a fridge's or freezer's inside, in F (1.12; a refrigerator's freezer, its fridge being
- *                 in {@code cold}); empty for the others, and before it first ran
+ *                 in {@code cold}), or an oven's (1.15); empty for the others, and before it first ran
  * @param cold     a refrigeration appliance's door, frost, defrost, a refrigerator's fridge and a mini fridge's
  *                 chiller (1.12); empty for the others
  * @param loaded   whether its chunk is loaded (1.13, EZvac BETA 1.0 Pilot 8). False, EZvac runs it from what it
  *                 last saw there, where the server keeps devices running unloaded
+ * @param oven     what an oven is baking, and its door (1.15); empty for the others
  * @since 1.0
  */
 public record ClimateUnitView(String label, Kind kind, Position position, double humidity, int setpoint,
                               boolean powered, State state, double tank, OptionalDouble filter,
                               Optional<AirQuality> airQuality, Optional<Fan> fanMode, Optional<Fan> fanSpeed,
-                              OptionalDouble insideF, Optional<ColdStorage> cold, boolean loaded)
+                              OptionalDouble insideF, Optional<ColdStorage> cold, boolean loaded,
+                              Optional<OvenView> oven)
         implements HvacDevice {
     public ClimateUnitView {
         Objects.requireNonNull(label, "label");
@@ -45,6 +47,16 @@ public record ClimateUnitView(String label, Kind kind, Position position, double
         fanSpeed = fanSpeed == null ? Optional.empty() : fanSpeed;
         insideF = insideF == null ? OptionalDouble.empty() : insideF;
         cold = cold == null ? Optional.empty() : cold;
+        oven = oven == null ? Optional.empty() : oven;
+    }
+
+    /** As in API 1.13 and 1.14, before ovens. */
+    public ClimateUnitView(String label, Kind kind, Position position, double humidity, int setpoint,
+                           boolean powered, State state, double tank, OptionalDouble filter,
+                           Optional<AirQuality> airQuality, Optional<Fan> fanMode, Optional<Fan> fanSpeed,
+                           OptionalDouble insideF, Optional<ColdStorage> cold, boolean loaded) {
+        this(label, kind, position, humidity, setpoint, powered, state, tank, filter, airQuality, fanMode, fanSpeed,
+                insideF, cold, loaded, Optional.empty());
     }
 
     /** As in API 1.12, before whether it is loaded. */
@@ -75,10 +87,12 @@ public record ClimateUnitView(String label, Kind kind, Position position, double
     public enum Fan { LOW, MEDIUM, HIGH, AUTO }
 
     /**
-     * {@code AIR_PURIFIER} since 1.5, {@code FRIDGE}, {@code DEEP_FREEZER}, {@code REFRIGERATOR} and {@code MINI_FRIDGE} since 1.12: a switch over this needs a
+     * {@code AIR_PURIFIER} since 1.5, {@code FRIDGE}, {@code DEEP_FREEZER}, {@code REFRIGERATOR} and {@code MINI_FRIDGE} since 1.12,
+     * {@code OVEN} and {@code CONVECTION_OVEN} since 1.15: a switch over this needs a
      * default branch to stay safe as kinds are added.
      */
-    public enum Kind { DEHUMIDIFIER, HUMIDIFIER, AIR_PURIFIER, FRIDGE, DEEP_FREEZER, REFRIGERATOR, MINI_FRIDGE }
+    public enum Kind { DEHUMIDIFIER, HUMIDIFIER, AIR_PURIFIER, FRIDGE, DEEP_FREEZER, REFRIGERATOR, MINI_FRIDGE, OVEN,
+        CONVECTION_OVEN }
 
     /**
      * {@code EMPTYING} is a full dehumidifier tank draining; {@code NO_FILTER} and

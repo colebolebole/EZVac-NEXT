@@ -23,6 +23,8 @@ public enum DeviceKind {
     FREEZER("deep-freezer", "Deep freezer", "Deep freezers", Material.PACKED_ICE),
     FRIDGE_FREEZER("refrigerator", "Refrigerator", "Refrigerators", Material.BLUE_ICE),
     MINI_FRIDGE("mini-fridge", "Mini fridge", "Mini fridges", Material.SNOW_BLOCK),
+    OVEN("oven", "Oven", "Ovens", Material.FURNACE),
+    CONVECTION_OVEN("convection-oven", "Convection oven", "Convection ovens", Material.BLAST_FURNACE),
     WEATHER_STATION("weather-station", "Weather station", "Weather stations", Material.LIGHTNING_ROD);
 
     private final String configName;
@@ -62,6 +64,8 @@ public enum DeviceKind {
             case FREEZER -> FREEZER;
             case FRIDGE_FREEZER -> FRIDGE_FREEZER;
             case MINI_FRIDGE -> MINI_FRIDGE;
+            case OVEN -> OVEN;
+            case CONVECTION_OVEN -> CONVECTION_OVEN;
         };
     }
 

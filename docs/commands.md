@@ -82,6 +82,7 @@ seconds after its last player leaves. See
 | `/hvac create fridge [label]` | its sign | A sign on the side of an iron block with 1 to 3 barrels on top |
 | `/hvac create refrigerator [label]` | its sign | Also `combo`. A sign on the side of an iron block, with the freezer barrel on it and the fridge barrel on top |
 | `/hvac create deepfreezer [label]` | its sign | Also `freezer`. A sign on the side of an iron block with a barrel on top |
+| `/hvac create oven [label]` | its sign | A sign on the side of an iron block with a furnace (an oven) or a blast furnace (a convection oven) on top |
 | `/hvac create sensor [label]` | a button | Stone, polished blackstone, mangrove, birch, cherry (air quality) or bamboo (wind, 3.2) |
 | `/hvac create sensor-hub [label]` | a sign | Also `sensorhub` |
 | `/hvac create weatherstation [label]` | the wall sign on its tower | Also `station`. The tower must be whole: see [Weather stations](weather-stations.md) |

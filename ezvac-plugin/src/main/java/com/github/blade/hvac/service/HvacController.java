@@ -353,8 +353,11 @@ public final class HvacController {
         ThermalModel.Result thermal = ThermalModel.step(thermostat.roomF(), boundary, outside,
                 intervalMode, capacity, elapsedTicks, settings, leak);
         // Running fridges and freezers put the heat they pull out of their barrels into the room (BETA 1.0 Pilot 7).
-        double fridgeHeat = authoritative && !thermostat.pool() ? units.refrigerationHeatF(thermostat.system(), elapsedTicks) : 0.0;
-        thermostat.setRoomF(thermal.temperatureF() + neighbourPull(thermostat, authoritative, elapsedTicks) + fridgeHeat);
+        // Ovens warm it too.
+        double applianceHeat = authoritative && !thermostat.pool()
+                ? units.refrigerationHeatF(thermostat.system(), elapsedTicks)
+                + units.ovenHeatF(thermostat.system(), elapsedTicks) : 0.0;
+        thermostat.setRoomF(thermal.temperatureF() + neighbourPull(thermostat, authoritative, elapsedTicks) + applianceHeat);
         if (out != null) {
             updateHumidity(thermostat, out, leak, intervalMode, capacity, elapsedTicks, packedOutputs);
             updateAir(thermostat, out, leak, capacity > 0.0, elapsedTicks);

@@ -157,7 +157,8 @@ The following device types can be disabled across the server.
 
 `heat-pump`,
 `air-conditioner`, `furnace`, `boiler`, `pool-heat-pump`, `dehumidifier`,
-`humidifier`, `air-purifier`, `mini-fridge`, `fridge`, `refrigerator` and `deep-freezer`.
+`humidifier`, `air-purifier`, `mini-fridge`, `fridge`, `refrigerator`, `deep-freezer`,
+`oven` and `convection-oven`.
 
 Listing a type stops existing devices and prevents players from building
 new ones. Remove it to resume operation with the previous settings.
@@ -488,8 +489,6 @@ See [Climate](climate.md#feels-like).
 | `presets` | 35-60 | 30-50 | The setpoint range the control menu reaches, from the lowest to the highest, in steps of 5 |
 | `hysteresis` | 2.0 | 2.0 | How far past the setpoint before it starts again, % RH |
 
-## air-quality
-
 ## refrigeration
 
 Mini fridges, fridges, refrigerators and deep freezers; see [Refrigeration](fridges-and-freezers.md). Rates are per in-game hour.
@@ -509,6 +508,24 @@ Mini fridges, fridges, refrigerators and deep freezers; see [Refrigeration](frid
 | `frost.slowdown` | 0.5 | a full ring slows its cooling by this share |
 | `frost.auto-defrost-at` | 0.6 | a refrigerator's freezer defrosts itself at this much frost, unless its Auto defrost is off; a deep freezer never does |
 | `frost.defrost-minutes`, `frost.defrost-ceiling-f`, `frost.defrost-heat-f-per-minecraft-hour` | 30.0, 26.0, 20.0 | a defrost's length in in-game minutes, and its heater, never warming the inside past the ceiling |
+
+## ovens
+
+Conventional ovens (furnaces) and convection ovens (blast furnaces); see [Ovens](ovens.md). Rates are per in-game hour.
+
+| Setting | Default | |
+|---|---|---|
+| `enabled` | true | false lets every oven cool down and sit idle |
+| `default-f` | 350 | a new one's setpoint, 200 to 500 °F |
+| `preheat-f-per-minecraft-hour`, `convection.preheat-f-per-minecraft-hour` | 600.0, 900.0 | how fast the element heats the inside |
+| `convection.speed` | 1.5 | how many times faster a convection oven bakes at the same temperature |
+| `leak-per-minecraft-hour` | 0.08 | the share of the gap to the air around it its inside closes, shut |
+| `door-share`, `door-leak-factor` | 0.05, 10.0 | opened, it loses this share of the gap at once, and leaks this many times faster while open |
+| `hysteresis-f` | 15.0 | its element starts this far below its setpoint |
+| `heat-f-per-minecraft-hour`, `convection.heat-f-per-minecraft-hour` | 3.0, 6.0 | what it adds to its system's room while its element is on |
+| `reference-cells` | 1500 | the room size those are for; bigger rooms warm less |
+
+## air-quality
 
 Air quality and air purifiers (3.2); see [Air quality](air-quality.md). Rates
 are per in-game hour.

@@ -684,6 +684,10 @@ public final class DisplayService {
             refreshRefrigerator(refrigerator, force);
             return;
         }
+        if (unit instanceof Oven oven) {
+            refreshOven(oven, force);
+            return;
+        }
         if (newLook()) {
             refreshHumidityPanel(unit, force);
             return;
@@ -782,6 +786,37 @@ public final class DisplayService {
             screen.line(word(activity), color);
             if (showsFrost) screen.line(Component.text(Lang.text("screen.frost-word") + " ", NamedTextColor.GRAY)
                     .append(Component.text(ScreenText.bar(frost, 10), NamedTextColor.AQUA)));
+            return screen;
+        });
+    }
+
+    /** An oven's screen: its inside big, its setpoint, what it is doing, and how far the food in it is. */
+    private void refreshOven(Oven oven, boolean force) {
+        double progress = oven.baking() ? oven.progress() : 0.0;
+        if (newLook()) {
+            renderPanel(oven.position(), force, false, Panels.oven(settings.units(), new Panels.OvenState(oven.label(),
+                    oven.offServerWide() ? "Off" : oven.activity(), oven.insideF(), oven.setpoint(),
+                    oven.convection(), progress)));
+            return;
+        }
+        String activity = oven.offServerWide() ? OFF_SERVER_WIDE : oven.activity();
+        NamedTextColor color = switch (activity) {
+            case "Ready" -> NamedTextColor.GREEN;
+            case "Preheating", "Baking", "Door open" -> NamedTextColor.GOLD;
+            default -> NamedTextColor.RED;
+        };
+        String inside = applianceDegrees(oven.insideF(), true);
+        String set = Lang.text("screen.set", Lang.arg("value", applianceDegrees(oven.setpoint(), true)));
+        render(oven.position(), oven.label() + "|" + inside + "|" + set + "|" + activity + "|"
+                + Math.round(progress * 10), force, () -> {
+            ScreenText screen = ScreenText.titled(oven.label(), oven.kind().displayName())
+                    .tone(!oven.switchedOn() ? ScreenText.Tone.OFF
+                            : oven.doorOpen() ? ScreenText.Tone.ALERT
+                            : activity.equals("Ready") ? ScreenText.Tone.HOLDING : ScreenText.Tone.HEATING)
+                    .big(inside)
+                    .line(set, NamedTextColor.WHITE)
+                    .line(word(activity), color);
+            if (oven.baking()) screen.line(Component.text(ScreenText.bar(progress, 10), NamedTextColor.GOLD));
             return screen;
         });
     }

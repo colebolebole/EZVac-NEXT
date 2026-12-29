@@ -401,6 +401,28 @@ SEASONS, RAIN OR SNOW, SUN AND OPEN-AIR SMOKE (BETA 1.0 Pilot 4)
   stations' airNow (at the centre).
 
 
+OVENS
+-----
+
+- Oven (model) is a ClimateUnit whose unit is an iron block, its wall sign the
+  position, and whose part is the block on top: a FURNACE (conventional) or a
+  BLAST_FURNACE (convection).
+  Both are saved in hvac.yml's "ovens" section, with convection true or false.
+  A new one is powered off.
+- ClimateUnitService steps its inside each cycle from the air around it, as a
+  fridge's, unloaded chunks included, and HvacController adds the running
+  ones' heat to the room (ovenHeatF).
+- Pace: (inside - 200) / 150, 0 to 2, against a furnace; a convection oven's
+  is times ovens.convection.speed. A recipe takes twice its smoking time at
+  pace 1.
+- OvenService bakes every 5 ticks in loaded chunks, by the server's smoking
+  recipes, straight in the block's inventory. It cancels the block's
+  FurnaceBurnEvent, so the block never burns fuel or smelts by itself, and
+  counts the recipe as used, so taking the food out gives its experience.
+  Each finished item fires a FurnaceSmeltEvent first: its result is what comes
+  out, and cancelled, the item stays and bakes again.
+- The block is lit while the oven is on, but is no smoke source, indoors or out.
+
 HUMIDITY AND FEELS LIKE
 -----------------------
 

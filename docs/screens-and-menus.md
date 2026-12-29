@@ -41,6 +41,7 @@ panel is exactly its button's face.
 | Dehumidifier, humidifier | The humidity big, the setpoint, what it's doing, a dehumidifier's tank | + and −, five points at a time |
 | Air purifier | The AQI big, its band, its filter | L, M, H and Auto; the one in use is lit |
 | Fridge, mini fridge, deep freezer | The inside in whole degrees, the setpoint; a mini fridge's chiller, a deep freezer's frost | + and −; a deep freezer's Defrost |
+| Oven, convection oven | The inside in whole degrees, the setpoint, how far the food is | + and −, 25 °F at a time |
 | Refrigerator | The fridge and the freezer side by side | − setpoint + for each |
 | Equipment monitor | A row per kind of equipment in its system, each with its own icon and speed (`HP T3 ×2 2,950`, `Furnace T2 715`, `AC T1 off`), three to a page | < and > when there are more |
 | Sensor hub | A line per sensor, three to a page | < and > when there are more |
@@ -165,7 +166,8 @@ corner to return and **Close** in the bottom-right.
 One switch for each kind that changes the climate: heat pumps, air
 conditioners, furnaces, boilers, pool heat pumps, dehumidifiers, humidifiers
 and air purifiers, and one for [weather stations](weather-stations.md); on a
-second row, mini fridges, fridges, refrigerators and deep freezers. Each
+second row, mini fridges, fridges, refrigerators, deep freezers, ovens and
+convection ovens. Each
 shows how many the server has and how many run.
 
 - **Switched off,** every device of that kind stops, and equipment takes its

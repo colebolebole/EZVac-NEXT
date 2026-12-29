@@ -42,6 +42,8 @@ public final class ClimateUnitService {
     private final Map<SystemId, List<AirPurifier>> purifying = new HashMap<>();
     /** What the running fridges and freezers in each system's room add, F per in-game hour (BETA 1.0 Pilot 7). */
     private final Map<SystemId, Double> refrigerating = new HashMap<>();
+    /** What the ovens heating in each system's room add, F per in-game hour. */
+    private final Map<SystemId, Double> baking = new HashMap<>();
     /** Purifiers whose filter filled this cycle. */
     private final List<AirPurifier> spent = new ArrayList<>();
     /** Whether units in unloaded chunks keep running in their numbers (BETA 1.0 Pilot 8). */
@@ -68,6 +70,7 @@ public final class ClimateUnitService {
         humidifying.clear();
         purifying.clear();
         refrigerating.clear();
+        baking.clear();
         spent.clear();
         for (ClimateUnit unit : registry.climateUnits()) {
             SystemId served = servedSystem(unit);
@@ -80,6 +83,7 @@ public final class ClimateUnitService {
                         purifying.computeIfAbsent(served, ignored -> new ArrayList<>()).add(purifier);
                 case Refrigerator refrigerator ->
                         refrigerating.merge(served, refrigerator.heatFPerHour(climate.refrigeration()), Double::sum);
+                case Oven oven -> baking.merge(served, oven.heatFPerHour(climate.ovens()), Double::sum);
             }
         }
     }
@@ -205,6 +209,12 @@ public final class ClimateUnitService {
                 if (refrigerator.running()) running.add(refrigerator);
                 continue;
             }
+            if (climateUnit instanceof Oven oven) {
+                if (oven.step(airAround(oven), elapsedTicks, climate.ovens()))
+                    (oven.running() ? started : stopped).add(oven);
+                if (oven.running()) running.add(oven);
+                continue;
+            }
             boolean wasRunning = climateUnit.running();
             boolean wasEmptying = climateUnit instanceof Dehumidifier dehumidifier && dehumidifier.emptying();
             Location unit = climateUnit.unit().isChunkLoaded() ? climateUnit.unit().location() : null;
@@ -249,23 +259,23 @@ public final class ClimateUnitService {
     }
 
     /**
-     * The air a fridge or freezer stands in (BETA 1.0 Pilot 7): its room's
+     * The air a fridge, freezer or oven stands in (BETA 1.0 Pilot 7): its room's
      * temperature where a system's room holds it, else the air (outdoors, by height and depth) at
      * its iron block; NaN while its chunk is unloaded.
      */
-    public double airAround(Refrigerator refrigerator) {
-        SystemId served = refrigerator.servedSystem();
+    public double airAround(ClimateUnit appliance) {
+        SystemId served = appliance.servedSystem();
         Thermostat thermostat = served == null ? null : registry.thermostatFor(served);
         boolean inRoom = thermostat != null && !thermostat.pool() && Double.isFinite(thermostat.roomF());
-        if (!refrigerator.unit().isChunkLoaded()) {
+        if (!appliance.unit().isChunkLoaded()) {
             // Out of reach (BETA 1.0 Pilot 8): its room's temperature, else the air it last stood in.
             if (!unloadedDevices) return Double.NaN;
-            return inRoom ? thermostat.roomF() : refrigerator.lastAirF();
+            return inRoom ? thermostat.roomF() : appliance.lastAirF();
         }
-        Location at = refrigerator.unit().location();
+        Location at = appliance.unit().location();
         double air = inRoom ? thermostat.roomF()
                 : at == null ? Double.NaN : outdoor.climateAt(at.clone().add(0.5, 1.5, 0.5)).airF();
-        refrigerator.setLastAirF(air);
+        appliance.setLastAirF(air);
         return air;
     }
 
@@ -307,6 +317,14 @@ public final class ClimateUnitService {
                 * elapsedTicks / TICKS_PER_HOUR;
     }
 
+    /** What the ovens heating in a system's room add to its air over this step, less in a bigger room. */
+    public double ovenHeatF(SystemId system, long elapsedTicks) {
+        Double perHour = system == null || elapsedTicks <= 0 ? null : baking.get(system);
+        if (perHour == null || perHour <= 0.0) return 0.0;
+        return perHour * strength(airflow.mapSize(system), climate.ovens().referenceCells())
+                * elapsedTicks / TICKS_PER_HOUR;
+    }
+
     /** A dehumidifier shows water while its full tank empties; a humidifier while it runs. */
     private static boolean showsWater(ClimateUnit unit) {
         return switch (unit) {
@@ -314,6 +332,7 @@ public final class ClimateUnitService {
             case Humidifier humidifier -> humidifier.running();
             case AirPurifier ignored -> false;
             case Refrigerator ignored -> false;
+            case Oven ignored -> false;
         };
     }
 
@@ -344,7 +363,7 @@ public final class ClimateUnitService {
                                                     Map<UUID, LongOpenHashSet> outputs) {
         Set<ClimateUnit> standalone = Collections.newSetFromMap(new IdentityHashMap<>());
         for (ClimateUnit unit : units)
-            if (!(unit instanceof Refrigerator) && unit.servedSystem() == null && unit.unit().isChunkLoaded()
+            if (!(unit instanceof Refrigerator) && !(unit instanceof Oven) && unit.servedSystem() == null && unit.unit().isChunkLoaded()
                     && unit.unit().location() != null)
                 standalone.add(unit);
         Map<ClimateUnit, Double> humidity = new IdentityHashMap<>();
@@ -450,6 +469,7 @@ public final class ClimateUnitService {
                 case Humidifier ignored -> adding += strength(cells, climate.humidifier().referenceCells());
                 case AirPurifier ignored -> { }
                 case Refrigerator ignored -> { }
+                case Oven ignored -> { }
             }
         }
         double startF = dewCount == 0 ? Double.NaN : dewSum / dewCount;

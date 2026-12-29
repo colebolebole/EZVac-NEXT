@@ -149,6 +149,8 @@ public final class Panels {
             case "Cooling" -> COOLING;
             case "Holding" -> HOLDING;
             case "Door open" -> ALERT;
+            case "Preheating", "Baking" -> HEATING;
+            case "Ready" -> HOLDING;
             case "Defrosting" -> 0xFF6A3A8A;
             default -> OFF;
         };
@@ -160,6 +162,9 @@ public final class Panels {
             case "Holding" -> "● " + Lang.text("screen.holding");
             case "Door open" -> "! " + Lang.text("screen.door-open");
             case "Defrosting" -> "≈ " + Lang.text("screen.defrosting");
+            case "Preheating" -> "♨ " + Lang.text("screen.preheating");
+            case "Baking" -> "♨ " + Lang.text("screen.baking");
+            case "Ready" -> "● " + Lang.text("screen.oven-ready");
             default -> "○ " + Lang.text("screen.off");
         };
     }
@@ -191,6 +196,26 @@ public final class Panels {
         // A deep freezer's arrows sit higher, leaving the bottom right to its Defrost button.
         panel.button("up", 86, 11, 12, c.deep() ? 11 : 12, "+", "up");
         panel.button("down", 86, c.deep() ? 24 : 37, 12, c.deep() ? 11 : 12, "-", "down");
+        return panel;
+    }
+
+    /** What an oven's screen needs to know; {@code progress} is how far its food is, 0 when nothing bakes. */
+    public record OvenState(String name, String activity, double insideF, int setpoint, boolean convection,
+                            double progress) {}
+
+    /** An oven: its inside big, its setpoint, how far its food is, and + − down the right side. */
+    public static Panel oven(TemperatureUnit units, OvenState o) {
+        Panel panel = new Panel(Panel.Size.SIGN);
+        header(panel, o.name(), state(o.activity()), tone(o.activity()), 0);
+        bigOrNot(panel, "inside", 4, 12, 78, degrees(units, o.insideF()) + units.name(), NamedTextColor.WHITE,
+                Panel.Align.LEFT);
+        panel.label("set", 4, 30, 78, Lang.text("screen.set", Lang.arg("value", degrees(units, o.setpoint()))), DIM,
+                Panel.Align.LEFT);
+        if (o.progress() > 0.0) panel.bar("progress", 4, 43, 70, 3, o.progress(), 0xFF000000 | HEAT_TEXT.value());
+        else if (o.convection())
+            panel.label("kind", 4, 40, 78, fit(Lang.text("screen.convection"), 78), DIM, Panel.Align.LEFT);
+        panel.button("up", 86, 11, 12, 12, "+", "up");
+        panel.button("down", 86, 37, 12, 12, "-", "down");
         return panel;
     }
 

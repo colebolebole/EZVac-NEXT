@@ -114,12 +114,12 @@ public final class QuickSettingsMenu implements Listener {
     static final int BUILT_IN = INSTALLED_FROM, ADDONS_FROM = INSTALLED_FROM + 1, ADDON_SLOTS = ADDONS_ROW - 1;
     /** An addon's own page: what it is, and its parts with their switches beneath. */
     static final int ADDON_INFO = 4, PARTS_FROM = 9, PARTS_ROW = 9;
-    /** The kinds as the Devices page shows them: the climate devices in a row, fridges and freezers below (Pilot 7). */
+    /** The kinds as the Devices page shows them: the climate devices in a row, fridges, freezers and ovens below (Pilot 7). */
     static final DeviceKind[] DEVICE_ORDER = {DeviceKind.HEAT_PUMP, DeviceKind.AIR_CONDITIONER, DeviceKind.FURNACE,
             DeviceKind.BOILER, DeviceKind.POOL_HEAT_PUMP, DeviceKind.DEHUMIDIFIER, DeviceKind.HUMIDIFIER,
             DeviceKind.AIR_PURIFIER, DeviceKind.WEATHER_STATION, DeviceKind.MINI_FRIDGE, DeviceKind.FRIDGE,
-            DeviceKind.FRIDGE_FREEZER, DeviceKind.FREEZER};
-    static final int[] DEVICE_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 28, 30, 32, 34};
+            DeviceKind.FRIDGE_FREEZER, DeviceKind.FREEZER, DeviceKind.OVEN, DeviceKind.CONVECTION_OVEN};
+    static final int[] DEVICE_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 28, 29, 30, 31, 33, 34};
     /** Air quality, pollen, wind, seasons and building size, with their switches beneath. */
     static final int AIR = 9, POLLEN = 11, WIND = 13, SEASONS = 15, SIZING = 17;
     static final int BACK_UP_NOW = 11, AUTOMATIC = 13, BACKUP_INFO = 15;

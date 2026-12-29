@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Smoke from fires burning out in the open (BETA 1.0 Pilot 4): lit
@@ -48,6 +49,7 @@ public final class OutdoorSmokeService implements Listener {
 
     private final AirQualitySettings settings;
     private final Function<UUID, LongOpenHashSet> roomCells;
+    private final Predicate<Block> smokeless;
     /** Per world, per chunk: every source position known there, burning or not. */
     private final Map<UUID, Long2ObjectOpenHashMap<LongOpenHashSet>> known = new HashMap<>();
     /** Per world, per grid cell: what burns there, as of the last refresh. */
@@ -55,8 +57,11 @@ public final class OutdoorSmokeService implements Listener {
 
     /**
      * @param roomCells the sources each world's rooms count as their own, packed like the airflow maps
+     * @param smokeless whether a lit block gives off no smoke after all: an EZvac oven
      */
-    public OutdoorSmokeService(AirQualitySettings settings, Function<UUID, LongOpenHashSet> roomCells) {
+    public OutdoorSmokeService(AirQualitySettings settings, Function<UUID, LongOpenHashSet> roomCells,
+                               Predicate<Block> smokeless) {
+        this.smokeless = Objects.requireNonNull(smokeless, "smokeless");
         this.settings = Objects.requireNonNull(settings, "settings");
         this.roomCells = Objects.requireNonNull(roomCells, "roomCells");
     }
@@ -186,7 +191,8 @@ public final class OutdoorSmokeService implements Listener {
                         cells.remove();
                         continue;
                     }
-                    if (indoors.contains(cell) || !source.burning(block.getBlockData())) continue;
+                    if (indoors.contains(cell) || !source.burning(block.getBlockData())
+                            || smokeless.test(block)) continue;
                     AirQualitySettings.Source rate = source.emission(rates);
                     grid.computeIfAbsent(chunkKey(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL)),
                             ignored -> new ArrayList<>()).add(new Burning(x, y, z, rate.fine(), rate.coarse()));

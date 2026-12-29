@@ -57,6 +57,11 @@ class PanelsTest {
                     fits(Panels.refrigerator(units, new Panels.RefrigeratorState(name, activity, 50, 50, -5, -5, 0.4)),
                             "refrigerator " + activity + " " + units);
                 }
+        for (TemperatureUnit units : TemperatureUnit.values())
+            for (String activity : List.of("Preheating", "Baking", "Ready", "Door open", "Off"))
+                for (double progress : new double[] {0, 0.5})
+                    fits(Panels.oven(units, new Panels.OvenState("Kitchen", activity, 500, 500, true, progress)),
+                            "oven " + activity + " " + units);
     }
 
     @Test

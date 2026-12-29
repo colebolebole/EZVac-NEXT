@@ -81,7 +81,8 @@ public final class AirQualityService {
             Block block = world.getBlockAt(x, y, z);
             // The block may have changed since the scan; it only counts while it is still a burning source.
             SmokeSource source = SmokeSource.of(block.getType());
-            if (source == null || !source.burning(block.getBlockData())) continue;
+            if (source == null || !source.burning(block.getBlockData())
+                    || airflow.smokeless(world.getUID(), x, y, z)) continue;
             AirQualitySettings.Source emission = source.emission(settings.sources());
             fine += emission.fine();
             coarse += emission.coarse();

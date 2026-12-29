@@ -12,6 +12,7 @@ import com.github.blade.hvac.model.BlockKey;
 import com.github.blade.hvac.model.ClimateUnit;
 import com.github.blade.hvac.model.Dehumidifier;
 import com.github.blade.hvac.model.FridgeFreezer;
+import com.github.blade.hvac.model.Oven;
 import com.github.blade.hvac.model.Refrigerator;
 import com.github.blade.hvac.model.RpmMonitor;
 import com.github.blade.hvac.model.SensorHub;
@@ -153,6 +154,8 @@ public final class PanelControls implements Listener {
                 int sign = action.equals("up") ? 1 : -1;
                 if (unit instanceof Refrigerator)
                     yield changed(controls.setSetpoint(position, unit.setpoint() + sign, source));
+                if (unit instanceof Oven)
+                    yield changed(controls.setSetpoint(position, unit.setpoint() + sign * Oven.STEP_F, source));
                 // A dehumidifier or humidifier: five points at a time, within its presets, as its menu.
                 boolean drying = unit instanceof Dehumidifier;
                 int low = drying ? climate.dehumidifier().minimumSetpoint() : climate.humidifier().minimumSetpoint();

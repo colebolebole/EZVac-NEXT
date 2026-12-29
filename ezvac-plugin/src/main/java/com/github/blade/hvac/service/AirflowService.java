@@ -468,6 +468,7 @@ public final class AirflowService {
             case AirPurifier ignored -> outdoor.climate().airQuality().purifier().range();
             // A fridge's zone is only the air round it (BETA 1.0 Pilot 7): it needs nothing more, so it costs nothing.
             case Refrigerator ignored -> REFRIGERATOR_RANGE;
+            case Oven ignored -> REFRIGERATOR_RANGE;
         };
     }
 
@@ -624,6 +625,7 @@ public final class AirflowService {
             case Dehumidifier ignored -> outdoor.climate().dehumidifier().maximumCells();
             case AirPurifier ignored -> outdoor.climate().airQuality().purifier().maximumCells();
             case Refrigerator ignored -> REFRIGERATOR_CELLS;
+            case Oven ignored -> REFRIGERATOR_CELLS;
         };
         Rebuild rebuild = new Rebuild(zone, false, rangeOf(climateUnit), maximumCells);
         rebuild.clearChunkCache();
@@ -1009,6 +1011,11 @@ public final class AirflowService {
             if (worldId.equals(world)) for (long cell : entry.getValue()) cells.add(cell);
         }
         return cells;
+    }
+
+    /** Whether an EZvac oven is at this block: electric, so its lit block gives off no smoke. */
+    boolean smokeless(java.util.UUID worldId, int x, int y, int z) {
+        return registry.hasClimateUnits() && registry.ovenAt(new BlockKey(worldId, x, y, z)) != null;
     }
 
     /** Packed positions of the smoke sources a space's last scan found (3.2), burning or not. */

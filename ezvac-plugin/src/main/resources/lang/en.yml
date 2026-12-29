@@ -8,6 +8,10 @@ command:
     refrigerator-barrels: "<red>Stack two barrels on the iron block: the freezer below, the fridge on top."
     mini-fridge-wall-sign: "<red>Put the sign on the side of the barrel."
     mini-fridge-barrel: "<red>Put the sign on the side of a barrel: a mini fridge is just that."
+    oven:
+      block: "<red>Put a furnace (an oven) or a blast furnace (a convection oven) on top of the iron block."
+      conventional: "<green>Created oven '<name>', set to <setpoint> and switched off. Sneak-click the sign to switch it on, click it to change the temperature. It needs no fuel: put food in the furnace's top slot."
+      convection: "<green>Created convection oven '<name>', set to <setpoint> and switched off. Its fan bakes faster and warms the room more. Sneak-click the sign to switch it on, click it to change the temperature. It needs no fuel: put food in the blast furnace's top slot."
     equipment:
       dispenser: "<red>Look directly at a dispenser."
       made: "<green>Registered <kind> <tier>."
@@ -299,6 +303,8 @@ command:
       by-hand: "<gray> | Defrost: </gray><white>by hand (Defrost now)"
       auto-on: "<gray> | Auto defrost: </gray><white>on"
       auto-off: "<gray> | Auto defrost: </gray><white>off"
+  oven:
+    pace: "<gray>Bakes at </gray><white><percent>%</white><gray> of a furnace's pace"
   help:
     build:
       create-thermostat: "a sign"
@@ -582,6 +588,8 @@ menu:
       auto: "<gray>Speeds up when the air gets worse"
     running: "<gray>Running <mode>"
     filter: "<gray>Filter <percent>%"
+    oven-hotter: "Hotter"
+    oven-cooler: "Cooler"
     freezer-set: "<aqua>Freezer: Set <target>"
     inside: "<gray>Inside <inside>"
     inside-chiller: "<gray>Inside <inside> · Chiller <chiller>"
@@ -1156,6 +1164,8 @@ device:
     freezer: "Deep freezer"
     fridge-freezer: "Refrigerator"
     mini-fridge: "Mini fridge"
+    oven: "Oven"
+    convection-oven: "Convection oven"
   kind:
     heat-pump:
       one: "Heat pump"
@@ -1193,6 +1203,12 @@ device:
     mini-fridge:
       one: "Mini fridge"
       many: "Mini fridges"
+    oven:
+      one: "Oven"
+      many: "Ovens"
+    convection-oven:
+      one: "Convection oven"
+      many: "Convection ovens"
     weather-station:
       one: "Weather station"
       many: "Weather stations"
@@ -1306,6 +1322,10 @@ screen:
   holding: "holding"
   door-open: "door open"
   defrosting: "defrosting"
+  preheating: "preheating"
+  baking: "baking"
+  oven-ready: "ready"
+  convection: "convection"
   set: "set <value>"
   chiller: "chiller <value>"
   frost: "frost"
@@ -1364,6 +1384,9 @@ screen:
     holding: "Holding"
     door-open: "Door open"
     defrosting: "Defrosting"
+    preheating: "Preheating"
+    baking: "Baking"
+    ready: "Ready"
     no-unit: "No unit"
     no-vent: "No vent"
     clear: "Clear"
@@ -1460,6 +1483,7 @@ names:
     fridge: "Fridge"
     refrigerator: "Refrigerator"
     mini-fridge: "Mini-fridge"
+    oven: "Oven"
   count:
     unit-one: "<n> unit"
     unit-many: "<n> units"

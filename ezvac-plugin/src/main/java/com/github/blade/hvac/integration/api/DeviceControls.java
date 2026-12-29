@@ -17,8 +17,8 @@ import com.github.blade.hvac.model.Dehumidifier;
 import com.github.blade.hvac.model.EquipmentUnit;
 import com.github.blade.hvac.model.Freezer;
 import com.github.blade.hvac.model.FridgeFreezer;
+import com.github.blade.hvac.model.Humidifier;
 import com.github.blade.hvac.model.OperatingProfile;
-import com.github.blade.hvac.model.Refrigerator;
 import com.github.blade.hvac.model.SettingsPanel;
 import com.github.blade.hvac.model.SystemId;
 import com.github.blade.hvac.model.Thermostat;
@@ -136,7 +136,7 @@ public final class DeviceControls {
         if (unit instanceof AirPurifier) return unsupported(unit, "An air purifier has fan speeds, not a setpoint.");
         return change(unit.position(), DeviceControlEvent.Setting.SETPOINT, setpoint, source, () -> {
             int wanted = setpoint;
-            if (!(unit instanceof Refrigerator)) {
+            if (unit instanceof Dehumidifier || unit instanceof Humidifier) {
                 List<Integer> presets = unit instanceof Dehumidifier
                         ? climate.dehumidifier().presets() : climate.humidifier().presets();
                 wanted = humiditySetpoint(setpoint, presets, source.origin());

@@ -92,6 +92,7 @@ nav:
       - Vents and airflow: airflow.md
       - Dehumidifiers and humidifiers: dehumidifiers-and-humidifiers.md
       - Refrigeration: fridges-and-freezers.md
+      - Ovens: ovens.md
       - Air quality and purifiers: air-quality.md
       - Sensors and readings: sensors.md
       - Weather stations: weather-stations.md

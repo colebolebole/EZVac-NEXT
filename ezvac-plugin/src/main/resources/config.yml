@@ -72,7 +72,8 @@ addons:
 # Device kinds switched off server-wide (BETA 1.0): they stop, and no new one
 # can be made; switched back on, each runs again as it was set. The kinds:
 # heat-pump, air-conditioner, furnace, boiler, pool-heat-pump, dehumidifier,
-# humidifier, air-purifier, mini-fridge, fridge, refrigerator, deep-freezer
+# humidifier, air-purifier, mini-fridge, fridge, refrigerator, deep-freezer,
+# oven, convection-oven
 # (the last four BETA 1.0 Pilot 7).
 # /hvac quicksettings switches them while the server runs, as it does
 # air-quality, pollen, wind and seasons below.
@@ -501,6 +502,36 @@ refrigeration:
     defrost-minutes: 30.0
     defrost-ceiling-f: 26.0
     defrost-heat-f-per-minecraft-hour: 20.0
+
+# Ovens: a furnace on an iron block with a control sign is a conventional
+# oven, a blast furnace a convection oven. They bake what a smoker cooks, with no fuel: at a
+# furnace's pace at 350 F, twice that at 500 F, nothing at 200 F or below.
+# Rates are per in-game hour.
+ovens:
+  # false lets every oven cool down and sit idle.
+  enabled: true
+  # A new one's setpoint, 200 to 500 F.
+  default-f: 350
+  # How fast a conventional oven's element heats its inside.
+  preheat-f-per-minecraft-hour: 600.0
+  # The share of the gap to the room its inside closes through its walls, shut.
+  leak-per-minecraft-hour: 0.08
+  # Opened, it loses this share of the gap at once (less if it was opened only
+  # a moment ago), and leaks this many times faster while it stands open.
+  door-share: 0.05
+  door-leak-factor: 10.0
+  # Its element starts this far below its setpoint and runs up to it.
+  hysteresis-f: 15.0
+  # What it adds to its room while its element is on, in a room of
+  # reference-cells; bigger rooms warm less.
+  heat-f-per-minecraft-hour: 3.0
+  reference-cells: 1500
+  # A convection oven's fan: it preheats sooner and bakes this many times
+  # faster at the same temperature, but warms the room more.
+  convection:
+    preheat-f-per-minecraft-hour: 900.0
+    speed: 1.5
+    heat-f-per-minecraft-hour: 6.0
 
 # Air quality (3.2). Every room and standalone zone tracks fine particles
 # (PM2.5), coarse particles (up to PM10) and pollen. The AQI is the US EPA

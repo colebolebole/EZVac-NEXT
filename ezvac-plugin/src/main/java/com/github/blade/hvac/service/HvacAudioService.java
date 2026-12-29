@@ -10,6 +10,7 @@ import com.github.blade.hvac.model.ClimateVent;
 import com.github.blade.hvac.model.Dehumidifier;
 import com.github.blade.hvac.model.Humidifier;
 import com.github.blade.hvac.model.OperatingMode;
+import com.github.blade.hvac.model.Oven;
 import com.github.blade.hvac.model.SystemId;
 import com.github.blade.hvac.model.Thermostat;
 import org.bukkit.Particle;
@@ -127,9 +128,10 @@ public final class HvacAudioService {
         if (ticksSinceHum < settings.humRefreshTicks()) return;
         ticksSinceHum %= settings.humRefreshTicks();
         for (EquipmentUnit unit : running) play(unit.position(), Event.EQUIPMENT_HUM);
-        // Humidifiers bubble instead; an air purifier's fan hums like a dehumidifier's (3.2).
+        // Humidifiers bubble instead; an air purifier's fan hums like a dehumidifier's (3.2), and a convection oven's.
         for (ClimateUnit unit : units)
-            if (unit instanceof Dehumidifier || unit instanceof AirPurifier) play(unit.unit(), Event.DEHUMIDIFIER_HUM);
+            if (unit instanceof Dehumidifier || unit instanceof AirPurifier
+                    || unit instanceof Oven oven && oven.convection()) play(unit.unit(), Event.DEHUMIDIFIER_HUM);
     }
 
     /**

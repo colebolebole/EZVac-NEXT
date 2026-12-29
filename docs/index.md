@@ -54,6 +54,8 @@ New here? A [guided tutorial](getting-started.md) builds this with you in the ga
   Dehumidifiers, humidifiers and purifiers, with air scored as the real AQI: smoke, dust and pollen.
 - :material-fridge-outline: **[Refrigeration](fridges-and-freezers.md)**
   Mini fridges, fridges, refrigerators and deep freezers, with frost.
+- :material-stove: **[Ovens](ovens.md)**
+  Conventional and convection ovens that bake at the temperature you set, and warm the kitchen.
 - :material-radio-tower: **[Weather stations](weather-stations.md)**
   Towers that forecast the next seven days, next to thermometers, hygrometers and sensor hubs.
 - :material-monitor-dashboard: **[Screens and a HUD](screens-and-menus.md)**

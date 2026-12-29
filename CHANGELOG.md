@@ -2,6 +2,23 @@
 
 All notable changes to EZvac are recorded here.
 
+## Unreleased
+
+The save stays format 8, with a new `ovens` section. API 1.15.
+
+### Added
+
+- **Ovens.** A furnace on an iron block is a conventional oven, a blast furnace
+  on one a convection oven, with a sign on the iron block's side: look at the sign and run `/hvac create oven`.
+  They bake what a smoker cooks at the temperature you set (200 to 500 °F),
+  faster the hotter they are, with no fuel. A convection oven's fan preheats
+  sooner and bakes 1.5 times as fast, but warms the room more. See
+  [Ovens](docs/ovens.md).
+- **API 1.15:** `ClimateUnitView.Kind` has `OVEN` and `CONVECTION_OVEN`, and
+  `ClimateUnitView.oven()` (`OvenView`) says whether one is baking, how far
+  its food is and whether it's open. Finished food fires Bukkit's
+  `FurnaceSmeltEvent`, so jobs and quest plugins count it.
+
 ## BETA 1.2 HOTFIX 1
 
 Bug fixes only, from a look through the whole plugin. The save (format 8) and

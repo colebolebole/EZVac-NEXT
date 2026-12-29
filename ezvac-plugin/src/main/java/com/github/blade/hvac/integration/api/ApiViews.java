@@ -12,6 +12,7 @@ import com.github.blade.hvac.simulation.WindModel;
 import com.github.blade.hvac.api.AirQuality;
 import com.github.blade.hvac.api.ClimateReading;
 import com.github.blade.hvac.api.ClimateUnitView;
+import com.github.blade.hvac.api.OvenView;
 import com.github.blade.hvac.api.EquipmentView;
 import com.github.blade.hvac.api.InstrumentView;
 import com.github.blade.hvac.api.Position;
@@ -34,6 +35,7 @@ import com.github.blade.hvac.model.EquipmentType;
 import com.github.blade.hvac.model.EquipmentUnit;
 import com.github.blade.hvac.model.OperatingMode;
 import com.github.blade.hvac.model.OperatingProfile;
+import com.github.blade.hvac.model.Oven;
 import com.github.blade.hvac.model.RpmMonitor;
 import com.github.blade.hvac.model.Sensor;
 import com.github.blade.hvac.model.SensorHub;
@@ -161,6 +163,8 @@ public final class ApiViews {
             case FREEZER -> ClimateUnitView.Kind.DEEP_FREEZER;
             case FRIDGE_FREEZER -> ClimateUnitView.Kind.REFRIGERATOR;
             case MINI_FRIDGE -> ClimateUnitView.Kind.MINI_FRIDGE;
+            case OVEN -> ClimateUnitView.Kind.OVEN;
+            case CONVECTION_OVEN -> ClimateUnitView.Kind.CONVECTION_OVEN;
         };
         ClimateUnitView.State state = switch (unit.state()) {
             case OFF -> ClimateUnitView.State.OFF;
@@ -177,9 +181,12 @@ public final class ApiViews {
                 unit instanceof AirPurifier purifier ? Optional.of(fan(purifier.mode())) : Optional.empty(),
                 unit instanceof AirPurifier purifier ? Optional.of(fan(purifier.speed())) : Optional.empty(),
                 unit instanceof Refrigerator cold && Double.isFinite(cold.insideF())
-                        ? OptionalDouble.of(cold.insideF()) : OptionalDouble.empty(),
+                        ? OptionalDouble.of(cold.insideF())
+                        : unit instanceof Oven oven && Double.isFinite(oven.insideF())
+                        ? OptionalDouble.of(oven.insideF()) : OptionalDouble.empty(),
                 unit instanceof Refrigerator cold ? Optional.of(cold(cold)) : Optional.empty(),
-                unit.unit().isChunkLoaded());
+                unit.unit().isChunkLoaded(), unit instanceof Oven oven
+                        ? Optional.of(new OvenView(oven.baking(), oven.progress(), oven.doorOpen())) : Optional.empty());
     }
 
     /** A refrigeration appliance's door, frost, defrost, a refrigerator's fridge and a mini fridge's chiller (1.12). */
