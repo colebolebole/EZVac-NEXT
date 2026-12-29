@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.blade</groupId>
         <artifactId>ezvac-parent</artifactId>
-        <version>BETA-1.2-HOTFIX1</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>ezvac</artifactId>
@@ -74,7 +74,7 @@
 
     <build>
         <defaultGoal>clean package</defaultGoal>
-        <finalName>EzVac-${project.version}</finalName>
+        <finalName>EZVac-Next-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>

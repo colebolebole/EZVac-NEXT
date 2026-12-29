@@ -474,7 +474,7 @@ BETA 1.1 both ship API 1.13.
 | API | First EZvac tag | Additions |
 | --- | --- | --- |
 | 1.14 | `BETA-1.2` | `EzvacBuild`, `BuildResult`, `DeviceLinkEvent`, `deviceAt()`, `EzvacLinkTool.newTool()` and `ControlSource.Origin.MENU` |
-| 1.15 | next release | `ClimateUnitView.Kind` `OVEN` and `CONVECTION_OVEN`, with `insideF()` and `oven()` (`OvenView`) |
+| 1.15 | EZVac Next 1.0.0 | `ClimateUnitView.Kind` `OVEN` and `CONVECTION_OVEN`, with `insideF()` and `oven()` (`OvenView`) |
 | 1.13 | `BETA-1.0-P8` | Thermostat run history and timing, plus `loaded()` on thermostat, equipment and climate unit views |
 | 1.12 | `BETA-1.0-P7` | Refrigeration, `storageTemperatureF()`, `EzvacControl`, `DeviceControlEvent` and target changes from plugins and screens |
 | 1.11 | `BETA-1.0-P6` | `setShowsWeather()` and `HudContext.gauge()` |

@@ -50,7 +50,7 @@ More in [the ovens guide](docs/ovens.md).
 
 You need a Paper or Purpur server: Minecraft 26.1 to 26.3 on Java 25, or 1.21.1 to 1.21.11 on Java 21.
 
-1. [Build the jar](#build).
+1. Download `EZVac-Next-<version>.jar` from the [releases](https://github.com/colebolebole/EZVac-NEXT/releases), or [build it](#build).
 2. Put it in your server's `plugins` folder, replacing any other EZvac jar.
 3. Start the server and join as an operator. EZvac walks you through setup.
 
@@ -64,7 +64,7 @@ You need a Java 21 or newer JDK. Maven is downloaded for you.
 ./mvnw clean package
 ```
 
-On Windows, use `mvnw.cmd clean package`. The plugin is written to `ezvac-plugin/target/` as `EzVac-<version>.jar`.
+On Windows, use `mvnw.cmd clean package`. The plugin is written to `ezvac-plugin/target/` as `EZVac-Next-<version>.jar`.
 
 ## For addon developers
 

@@ -46,7 +46,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: EzVac-jar
-          path: ezvac-plugin/target/EzVac-*.jar
+          path: ezvac-plugin/target/EZVac-Next-*.jar
           if-no-files-found: error
           retention-days: 30
 

@@ -9,10 +9,8 @@ You need Paper or Purpur for Minecraft **26.1 to 26.3**, on Java 25 (Paper's
 own requirement). Minecraft 1.21.x on Java 21 still works in BETA 1.x, with a
 warning, but BETA 2.x will drop it.
 
-1. Download the latest `EzVac-….jar` from
-   [Modrinth](https://modrinth.com/plugin/ezvac-plugin) or
-   [GitHub releases](https://github.com/EZvac-Plugin/EZvac/releases/latest) and put it in your server's
-   `plugins` folder.
+1. Download the latest `EZVac-Next-….jar` from the
+   [releases](https://github.com/colebolebole/EZVac-NEXT/releases).
 2. Start the server. EZvac writes `plugins/EZvac/config.yml` and logs a line
    such as `EZvac enabled: 0 thermostat(s), ...`.
 3. In game, `/hvac help` lists the commands you can use.

@@ -2,7 +2,9 @@
 
 All notable changes to EZvac are recorded here.
 
-## Unreleased
+## EZVac Next 1.0.0
+
+Based on EZvac BETA 1.2 HOTFIX 1. Swap the jar to upgrade from it.
 
 The save stays format 8, with a new `ovens` section. API 1.15.
 
