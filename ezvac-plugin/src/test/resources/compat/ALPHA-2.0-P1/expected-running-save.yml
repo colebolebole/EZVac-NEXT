@@ -1,0 +1,222 @@
+meta:
+  format: 8
+  next-system: 1
+thermostats:
+  item0:
+    id: main
+    system: house
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 0
+    targetF: 60.0
+    roomF: 66.56126947475269
+    enabled: true
+    mode: COOLING
+    ticksInMode: 1620
+    outdoorNoonF: 72.0
+    outdoorMidnightF: 52.0
+    lastOutdoorF: 72.0
+    pool: false
+    outdoorDownfall: 0.4000000059604645
+    outdoorPrecipitation: RAIN
+    roomDewPointF: 45.313626523415834
+  item1:
+    id: work
+    system: office
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 16
+    targetF: 60.0
+    roomF: 67.61812500000015
+    enabled: true
+    mode: COOLING
+    ticksInMode: 1380
+    outdoorNoonF: 72.0
+    outdoorMidnightF: 52.0
+    lastOutdoorF: 72.0
+    pool: false
+    outdoorDownfall: 0.4000000059604645
+    outdoorPrecipitation: RAIN
+    roomDewPointF: 45.34053090040284
+  item2:
+    id: spa
+    system: pool
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 20
+    targetF: 104.0
+    roomF: 80.23169170292994
+    enabled: true
+    mode: HEATING
+    ticksInMode: 1300
+    outdoorNoonF: 72.0
+    outdoorMidnightF: 52.0
+    lastOutdoorF: 72.0
+    pool: true
+    outdoorDownfall: 0.4000000059604645
+    outdoorPrecipitation: RAIN
+equipment:
+  item0:
+    system: house
+    equipmentType: HEAT_PUMP
+    tier: 3
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 10
+    y: -60
+    z: 0
+    enabled: true
+    running: true
+    operatingMode: COOLING
+    motorRpm: 4200.0
+    outputWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    outputX: 11
+    outputY: -60
+    outputZ: 0
+  item1:
+    system: house
+    equipmentType: FURNACE
+    tier: 3
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 10
+    y: -60
+    z: 4
+    enabled: true
+    running: false
+    operatingMode: IDLE
+    motorRpm: 0.0
+  item2:
+    system: office
+    equipmentType: AIR_CONDITIONER
+    tier: 3
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 10
+    y: -60
+    z: 8
+    enabled: true
+    running: true
+    operatingMode: COOLING
+    motorRpm: 3600.0
+    outputWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    outputX: 11
+    outputY: -60
+    outputZ: 8
+  item3:
+    system: pool
+    equipmentType: BOILER
+    tier: 3
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 10
+    y: -60
+    z: 20
+    enabled: true
+    running: true
+    operatingMode: HEATING
+    motorRpm: 3600.0
+    outputWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    outputX: 11
+    outputY: -60
+    outputZ: 20
+  item4:
+    system: pool
+    equipmentType: POOL_HEAT_PUMP
+    tier: 3
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 10
+    y: -60
+    z: 24
+    enabled: true
+    running: true
+    operatingMode: HEATING
+    motorRpm: 3600.0
+    outputWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    outputX: 11
+    outputY: -60
+    outputZ: 24
+vents:
+  item0:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 16
+    y: -61
+    z: 24
+    system: pool
+  item1:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 16
+    y: -60
+    z: 0
+    system: house
+  item2:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 16
+    y: -60
+    z: 4
+    system: house
+  item3:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 16
+    y: -60
+    z: 8
+    system: office
+thermometers:
+  item0:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 4
+    label: porch
+  item1:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 28
+    label: cellar
+    reads: HUMIDITY
+  item2:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 32
+    label: hall
+    reads: BOTH
+rpmMonitors:
+  item0:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 8
+    system: house
+    label: fan
+    autoFlip: false
+settingsPanels:
+  item0:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 4
+    y: -60
+    z: 12
+    system: house
+    label: controls
+    profile: TURBO
+dehumidifiers:
+  item0:
+    worldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    x: 19
+    y: -59
+    z: 4
+    unitWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    unitX: 20
+    unitY: -59
+    unitZ: 4
+    grateWorldUuid: b9bff999-d8d4-4113-894b-9bd99c140665
+    grateX: 20
+    grateY: -60
+    grateZ: 4
+    label: basement
+    setpoint: 50
+    powered: false
+    running: false
+    tank: 0.0
+    emptyingTicks: 0
+    zoneDewPointF: 45.39770231011053

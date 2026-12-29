@@ -1,0 +1,6 @@
+# Keep line endings LF in the repository whatever the editor or OS.
+* text=auto eol=lf
+*.png binary
+*.jar binary
+# Windows runs mvnw.cmd, which needs CRLF.
+*.cmd text eol=crlf
