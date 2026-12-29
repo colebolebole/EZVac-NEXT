@@ -182,10 +182,37 @@ class UnloadedDevicesTest {
         assertTrue(purifier.lastAir().fine() < 20, "cleaned: " + purifier.lastAir());
         assertTrue(purifier.filter() < 1.0, "its filter wears");
         assertFalse(never.running(), "a space never seen can't be worked on");
+        var view = com.github.blade.hvac.integration.api.ApiViews.climateUnit(purifier, AirQualitySettings.defaults());
+        assertFalse(view.loaded());
+        assertEquals(com.github.blade.hvac.simulation.AirQualityIndex.aqi(purifier.lastAir()),
+                view.airQuality().orElseThrow().aqi(), "and addons are sent its AQI");
 
         units.setUnloadedDevices(false);
         units.afterCycle(20);
         assertFalse(purifier.running(), "switched off, it stops out of reach");
+    }
+
+    @Test
+    void aPurifierInARoomSendsItsAqiOutOfReach() {
+        Thermostat thermostat = thermostat(0);
+        thermostat.setRoomAir(new com.github.blade.hvac.simulation.AirQualityModel.Air(40, 10, 5));
+        AirflowService airflow = new AirflowService(registry, new OutdoorTemperatureService(), SETTINGS);
+        ClimateUnitService units = new ClimateUnitService(registry, airflow, new OutdoorTemperatureService(),
+                new AirQualityService(airflow, AirQualitySettings.defaults()));
+        AirPurifier serving = new AirPurifier(at(3, 64, 0), at(2, 64, 0), at(2, 63, 0), "Hall", AirPurifier.Mode.AUTO);
+        serving.setServedSystem(thermostat.system());
+        // Saved by 1.0.0, before a space's size was noted: its last reading stands until it is seen again.
+        AirPurifier old = new AirPurifier(at(20, 64, 0), at(21, 64, 0), at(21, 63, 0), "Shed", AirPurifier.Mode.AUTO);
+        old.setZoneAir(new com.github.blade.hvac.simulation.AirQualityModel.Air(12, 3, 1));
+        registry.addClimateUnit(serving);
+        registry.addClimateUnit(old);
+        units.prepare();
+        units.afterCycle(20);
+        for (AirPurifier each : new AirPurifier[] {serving, old}) {
+            var view = com.github.blade.hvac.integration.api.ApiViews.climateUnit(each, AirQualitySettings.defaults());
+            assertFalse(view.loaded());
+            assertTrue(view.airQuality().isPresent(), each.label());
+        }
     }
 
     @Test

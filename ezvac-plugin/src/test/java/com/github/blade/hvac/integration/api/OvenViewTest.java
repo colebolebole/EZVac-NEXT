@@ -23,11 +23,11 @@ class OvenViewTest {
     void anOvenShowsItsHeatItsFoodAndItsDoor() {
         for (boolean convection : new boolean[] {false, true}) {
             Oven oven = new Oven(at(1, 65), at(0, 65), at(0, 66), "kitchen", convection, 350);
-            assertTrue(ApiViews.climateUnit(oven).insideF().isEmpty(), "before it first ran");
+            assertTrue(ApiViews.climateUnit(oven, null).insideF().isEmpty(), "before it first ran");
             oven.setPowered(true);
             for (int i = 0; i < 100; i++) oven.step(70.0, 20, SETTINGS);
             oven.bake(50, 200, SETTINGS);
-            ClimateUnitView view = ApiViews.climateUnit(oven);
+            ClimateUnitView view = ApiViews.climateUnit(oven, null);
             assertEquals(convection ? ClimateUnitView.Kind.CONVECTION_OVEN : ClimateUnitView.Kind.OVEN, view.kind());
             assertEquals(oven.insideF(), view.insideF().orElseThrow());
             assertEquals(350, view.setpoint());
@@ -39,7 +39,7 @@ class OvenViewTest {
             assertFalse(shown.doorOpen());
             oven.opened(70.0, SETTINGS);
             oven.rest();
-            shown = ApiViews.climateUnit(oven).oven().orElseThrow();
+            shown = ApiViews.climateUnit(oven, null).oven().orElseThrow();
             assertTrue(shown.doorOpen());
             assertFalse(shown.baking());
         }
@@ -47,6 +47,6 @@ class OvenViewTest {
 
     @Test
     void nothingElseHasOne() {
-        assertTrue(ApiViews.climateUnit(new MiniFridge(at(1, 70), at(0, 70), "desk", 37)).oven().isEmpty());
+        assertTrue(ApiViews.climateUnit(new MiniFridge(at(1, 70), at(0, 70), "desk", 37), null).oven().isEmpty());
     }
 }

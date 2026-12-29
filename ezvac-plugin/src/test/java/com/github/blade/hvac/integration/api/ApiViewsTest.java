@@ -81,7 +81,7 @@ class ApiViewsTest {
     void aHumidifierView() {
         Humidifier humidifier = new Humidifier(new BlockKey(WORLD, 1, 65, 0), new BlockKey(WORLD, 0, 65, 0),
                 new BlockKey(WORLD, 0, 66, 0), "nursery", 40);
-        ClimateUnitView view = ApiViews.climateUnit(humidifier);
+        ClimateUnitView view = ApiViews.climateUnit(humidifier, null);
         assertEquals("nursery", view.label());
         assertEquals(ClimateUnitView.Kind.HUMIDIFIER, view.kind());
         assertEquals(new Position(WORLD, 1, 65, 0), view.position());

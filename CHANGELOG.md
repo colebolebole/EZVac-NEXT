@@ -2,6 +2,18 @@
 
 All notable changes to EZvac are recorded here.
 
+## EZVac Next 1.1.1
+
+Swap the jar to upgrade. The save (format 8) and the API (1.15) are unchanged.
+
+### Fixed
+
+- **Air purifiers send their AQI with nobody near.** `climateUnits()` in the API
+  left every unit's air quality empty, so dashboards such as EZStats had no
+  purifier AQI to show once its chunk unloaded.
+- A purifier in a space of its own that hasn't been loaded since 1.1.0 shows its
+  last AQI until it is, instead of none.
+
 ## EZVac Next 1.1.0
 
 Swap the jar to upgrade from 1.0.0. The save (format 8) and the API (1.15) are

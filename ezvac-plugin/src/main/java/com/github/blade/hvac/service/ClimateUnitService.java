@@ -289,10 +289,11 @@ public final class ClimateUnitService {
      * EZvac last saw. Each such purifier is on its own, even when two share a
      * space; they agree again once loaded.
      *
-     * @return the space's new air; unknown when it was never seen
+     * @return the space's new air; its last reading when its size was never noted, unknown when it has none
      */
     AirQualityModel.Air stepUnseen(AirPurifier purifier, long elapsedTicks) {
-        if (!air.enabled() || purifier.seenCells() <= 0) return AirQualityModel.Air.UNKNOWN;
+        if (!air.enabled()) return AirQualityModel.Air.UNKNOWN;
+        if (purifier.seenCells() <= 0) return purifier.zoneAir();
         return stepSharedAir(List.of(purifier), purifier.seenCells(), purifier.seenSources(), purifier.seenOutdoors(),
                 elapsedTicks, climate.humidity().infiltrationPerHour(), air.settings(), spent);
     }

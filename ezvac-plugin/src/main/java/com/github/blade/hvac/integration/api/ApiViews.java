@@ -150,10 +150,7 @@ public final class ApiViews {
                 cooling.required(), cooling.installed(), heating.required(), heating.installed(), touching);
     }
 
-    public static ClimateUnitView climateUnit(ClimateUnit unit) {
-        return climateUnit(unit, null);
-    }
-
+    /** @param air the server's air quality settings; without them (null) the view has no air quality */
     public static ClimateUnitView climateUnit(ClimateUnit unit, AirQualitySettings air) {
         ClimateUnitView.Kind kind = switch (unit.kind()) {
             case DEHUMIDIFIER -> ClimateUnitView.Kind.DEHUMIDIFIER;

@@ -369,7 +369,7 @@ public final class EzvacApiImpl implements EzvacApi, Listener, ClimateHudService
 
     @Override
     public Collection<ClimateUnitView> climateUnits() {
-        return registry.climateUnits().stream().map(ApiViews::climateUnit).toList();
+        return registry.climateUnits().stream().map(unit -> ApiViews.climateUnit(unit, air())).toList();
     }
 
     @Override
@@ -383,7 +383,7 @@ public final class EzvacApiImpl implements EzvacApi, Listener, ClimateHudService
     public Collection<ClimateUnitView> climateUnits(World world) {
         UUID id = worldId(world);
         return registry.climateUnits().stream().filter(device -> device.position().worldId().equals(id))
-                .map(ApiViews::climateUnit).toList();
+                .map(unit -> ApiViews.climateUnit(unit, air())).toList();
     }
 
     @Override
