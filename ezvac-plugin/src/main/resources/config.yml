@@ -607,9 +607,12 @@ air-quality:
       hysteresis: 20
     # What a filter holds, in µg/m³ caught at reference-cells (pollen
     # weighted by pollen-weight). The default lasts a few in-game days beside
-    # a campfire and about two months running on High in clean air. A full
-    # filter's coral dies; break it and place fresh tube coral.
+    # a campfire and about two months running on High in clean air.
     filter-capacity: 2400
+    # A purifier changes a full filter for a fresh one by itself, at no cost.
+    # false: its coral dies and it stops, until a player breaks the dead
+    # coral and places fresh tube coral.
+    auto-change-filter: true
     # A filter running nonstop on High in perfectly clean air still wears out
     # after this many in-game days; slower speeds wear it slower.
     maximum-life-days: 60

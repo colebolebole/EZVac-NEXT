@@ -240,7 +240,11 @@ public final class ClimateUnitService {
                 dewPointF = systemDewPoint(climateUnit.servedSystem());
                 spaceAir = systemAir(climateUnit.servedSystem());
                 if (climateUnit instanceof Dehumidifier dehumidifier) dehumidifier.advanceEmptying(elapsedTicks);
+            } else if (unloadedDevices && climateUnit instanceof AirPurifier purifier) {
+                spaceAir = stepUnseen(purifier, elapsedTicks);
             }
+            if (climateUnit instanceof AirPurifier purifier && air.settings().purifier().autoChange()
+                    && (unit != null || unloadedDevices)) purifier.changeFilter();
             if (climateUnit instanceof Dehumidifier dehumidifier)
                 dehumidifier.updateTooCold(dewPointF, climate.dehumidifier());
             climateUnit.setLastHumidity(humidity);
@@ -277,6 +281,20 @@ public final class ClimateUnitService {
                 : at == null ? Double.NaN : outdoor.climateAt(at.clone().add(0.5, 1.5, 0.5)).airF();
         appliance.setLastAirF(air);
         return air;
+    }
+
+    /**
+     * A purifier cleaning a space of its own goes on while its chunk is
+     * unloaded, in numbers: the space keeps the size, fires and outdoor air
+     * EZvac last saw. Each such purifier is on its own, even when two share a
+     * space; they agree again once loaded.
+     *
+     * @return the space's new air; unknown when it was never seen
+     */
+    AirQualityModel.Air stepUnseen(AirPurifier purifier, long elapsedTicks) {
+        if (!air.enabled() || purifier.seenCells() <= 0) return AirQualityModel.Air.UNKNOWN;
+        return stepSharedAir(List.of(purifier), purifier.seenCells(), purifier.seenSources(), purifier.seenOutdoors(),
+                elapsedTicks, climate.humidity().infiltrationPerHour(), air.settings(), spent);
     }
 
     /** Whether a unit's zone is in a system's air room, whose numbers it can work on unloaded. */
@@ -398,6 +416,8 @@ public final class ClimateUnitService {
         double leak = climate.wind().infiltrationFactor(out.windMs());
         if (air.enabled()) {
             AirQualityModel.Air sources = air.sourcesFor(zone, largest.unit().worldId(), cells);
+            for (ClimateUnit unit : space)
+                if (unit instanceof AirPurifier purifier) purifier.sawSpace(cells, sources, out.air());
             stepSharedAir(space, cells, sources, out.air(), elapsedTicks,
                     climate.humidity().infiltrationPerHour() * leak, air.settings(), spent);
         }

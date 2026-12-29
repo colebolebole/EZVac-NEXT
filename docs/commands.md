@@ -28,6 +28,7 @@ link tool actions to allow. It doesn't give players access to `/hvac create`.
 | `/hvac temperature` (`temp`) | The temperature where you stand, the outdoor temperature and weather, the humidity and "feels like" in air, and which system reaches you, how far along its airflow and its strength there (100% in the core). In water: the water temperature and the air above |
 | `/hvac hud [on\|off]` | Shows or hides the on-screen HUD for yourself (`ezvac.hud`). With no argument it toggles; your choice is remembered |
 | `/hvac list` | The systems in your world, with mode, room and target temperature, and how many units are running |
+| `/hvac purifiers` | Every air purifier in your world, near or not: its AQI, fan, filter, and how many filters it has changed |
 | `/hvac season` | The season and its day ("Summer, day 3 of 30"), and how much it warms or cools the outdoors where you stand |
 | `/hvac wind` | Today's wind speed and direction where you stand and out in the open, plus a two-day forecast for your region |
 | `/hvac forecast` | The next seven days from the weather stations within 400 blocks, nearest first (see [Weather stations](weather-stations.md)). Also `weatherfc` |

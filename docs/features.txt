@@ -539,8 +539,11 @@ AIR QUALITY (3.2)
   integral of its removal), scaled to the reference size and shared by speed
   between the purifiers of a space, over air-quality.purifier.filter-capacity
   (2,400; pollen weighted 0.5), plus running hours x speed over
-  maximum-life-days (60). At 0 it stops and its coral is set dead without
-  physics. The block is read every
+  maximum-life-days (60). At 0 it is changed for a fresh one
+  (filtersChanged counts them), unless auto-change-filter is false: then it
+  stops and its coral is set dead without physics.
+- Out of reach, a purifier with a zone of its own steps its air alone from
+  what sawSpace last noted (cells, sources, outdoor air; saved). The block is read every
   cycle: fresh coral where a full filter was is a new filter; dead coral is
   spent; anything else is "No filter". A part-used filter keeps its level.
   BlockFadeEvent on a purifier's coral is cancelled. Breaking the coral never

@@ -131,6 +131,9 @@ Look at the sign and run:
 /hvac create purifier [label]          ("airpurifier" works too)
 ```
 
+It keeps working while nobody is near, in a system's room or a space of its
+own: see [Watching purifiers from anywhere](#watching-purifiers-from-anywhere).
+
 Tube coral dies within seconds away from water, so you can also build it
 without the coral and make the purifier first: it waits with `No filter`.
 Then place the tube coral block under the iron block; from then on it stays
@@ -196,20 +199,35 @@ A faster fan catches more, so it fills its filter faster, and Auto in clean
 air barely touches it.
 
 - **The sign's last line** shows how much of the filter is left.
-- **When the filter is full,** the coral dies and the purifier stops with
-  `Filter spent`. Break the dead coral and place a fresh tube coral block:
-  the purifier starts again with a new filter.
+- **When the filter is full,** the purifier changes it for a fresh one by
+  itself, at no cost, and runs on. `/hvac info` counts the filters it has
+  changed.
+- **To change filters by hand,** set `air-quality.purifier.auto-change-filter`
+  to `false`. A full filter's coral then dies and the purifier stops with
+  `Filter spent`, until you break the dead coral and place a fresh tube coral
+  block.
 - **Taking the filter out** leaves the purifier waiting with `No filter`.
   The purifier itself stays registered; breaking the sign or the iron block
   removes it.
 - **A part-used filter keeps its level.** If you take it out and put it back,
-  it keeps what it had left. Only a spent filter is replaced by a fresh one.
+  it keeps what it had left. Only a full filter is replaced by a fresh one.
 - **The coral doesn't die on its own.** Tube coral normally dies away from
   water; under a purifier it stays alive until its filter is full.
 
 > **Silk Touch:** breaking live coral without Silk Touch drops dead coral, so
 > collecting fresh filters takes a Silk Touch pickaxe, or a trip to a coral
 > reef.
+
+### Watching purifiers from anywhere
+
+`/hvac purifiers` lists every air purifier in your world, however far away:
+where it is, its AQI, its fan, how much filter is left and how many filters
+it has changed.
+
+With nobody near, a purifier goes on cleaning in numbers and never loads its
+chunk. One in a space of its own works from what EZvac last saw there: the
+size of the space, its fires and the air outside. It needs to have been loaded
+once first. `simulation.unloaded-devices: false` stops purifiers out of reach.
 
 ## Reading the air
 

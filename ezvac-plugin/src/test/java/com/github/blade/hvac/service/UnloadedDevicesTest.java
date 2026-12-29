@@ -158,6 +158,37 @@ class UnloadedDevicesTest {
     }
 
     @Test
+    void aPurifierOnItsOwnGoesOnCleaningOutOfReach() {
+        AirflowService airflow = new AirflowService(registry, new OutdoorTemperatureService(), SETTINGS);
+        ClimateUnitService units = new ClimateUnitService(registry, airflow, new OutdoorTemperatureService(),
+                new AirQualityService(airflow, AirQualitySettings.defaults()));
+        AirPurifier seen = new AirPurifier(at(0, 64, 0), at(1, 64, 0), at(1, 63, 0), "Shed", AirPurifier.Mode.AUTO);
+        seen.setZoneAir(new com.github.blade.hvac.simulation.AirQualityModel.Air(150, 40, 10));
+        seen.sawSpace(1_500, new com.github.blade.hvac.simulation.AirQualityModel.Air(5, 2, 0),
+                new com.github.blade.hvac.simulation.AirQualityModel.Air(5, 5, 5));
+        // A restart with nobody near, then.
+        Map<String, Object> saved = seen.toMap();
+        AirPurifier purifier = AirPurifier.fromMap(saved);
+        assertEquals(saved, purifier.toMap());
+        AirPurifier never = new AirPurifier(at(20, 64, 0), at(21, 64, 0), at(21, 63, 0), "New", AirPurifier.Mode.AUTO);
+        registry.addClimateUnit(purifier);
+        registry.addClimateUnit(never);
+        for (int i = 0; i < 400; i++) {
+            units.prepare();
+            units.afterCycle(20);
+        }
+        assertTrue(purifier.running());
+        assertTrue(purifier.lastAir().known(), "its stats go on");
+        assertTrue(purifier.lastAir().fine() < 20, "cleaned: " + purifier.lastAir());
+        assertTrue(purifier.filter() < 1.0, "its filter wears");
+        assertFalse(never.running(), "a space never seen can't be worked on");
+
+        units.setUnloadedDevices(false);
+        units.afterCycle(20);
+        assertFalse(purifier.running(), "switched off, it stops out of reach");
+    }
+
+    @Test
     void aFilterFilledWhileAwayIsntTakenForANewOne() {
         AirPurifier purifier = new AirPurifier(at(0, 64, 0), at(1, 64, 0), at(1, 65, 0), "Hall", AirPurifier.Mode.AUTO);
         assertFalse(purifier.spentUnseen());

@@ -72,7 +72,13 @@ class AirSpaceTest {
         purifier.control(purifier.zoneAir(), SETTINGS);
         List<AirPurifier> filled = new ArrayList<>();
         // Hours of a bonfire: the filter fills.
-        step(List.of(purifier), new Air(4_000, 4_000, 0), 48 * HOUR, filled);
+        AirQualitySettings.Purifier p = SETTINGS.purifier();
+        AirQualitySettings byHand = new AirQualitySettings(true, SETTINGS.referenceCells(), SETTINGS.settling(),
+                SETTINGS.systemFilter(), SETTINGS.sources(), SETTINGS.pollenLevels(), new AirQualitySettings.Purifier(
+                p.range(), p.maximumCells(), p.rate(), p.speeds(), p.auto(), p.filterCapacity(), p.maximumLifeDays(),
+                p.pollenWeight()), java.util.Map.of());
+        ClimateUnitService.stepSharedAir(List.of(purifier), 1_500, new Air(4_000, 4_000, 0), new Air(5, 5, 0),
+                48 * HOUR, 0.15, byHand, filled);
         assertEquals(List.of(purifier), filled);
         assertEquals(ClimateUnit.State.FILTER_SPENT, purifier.state());
     }

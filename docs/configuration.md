@@ -207,13 +207,13 @@ Devices in unloaded chunks.
 
 | Setting | Default | Meaning |
 | --- | ---: | --- |
-| `unloaded-devices` | true | Devices keep running while nobody is near: a thermostat keeps calling, its heat pumps and furnaces run, fridges and freezers stay cold, and dehumidifiers, humidifiers and purifiers serving a room keep working on it. `false` stops what is out of reach, as in 3.2 |
+| `unloaded-devices` | true | Devices keep running while nobody is near: a thermostat keeps calling, its heat pumps and furnaces run, fridges and freezers stay cold, and dehumidifiers, humidifiers and purifiers serving a room keep working on it, and so do purifiers in a space of their own. `false` stops what is out of reach, as in 3.2 |
 
 Out of reach, EZvac runs devices from what it last saw there: the size of the
 room and its openings, which units were clear to run, the air a fridge stood
 in. Nothing is placed or read in an unloaded chunk and no chunk is loaded: a
 unit's water or lava goes in once its chunk loads again, a purifier's filter
-that filled while away shows as spent then, and frost appears in a freezer.
+that filled while away shows as spent then (where filters are changed by hand), and frost appears in a freezer.
 A room's size is saved with its thermostat, so a house nobody has visited
 since a restart still runs at its real size. It costs a few microseconds per
 system per cycle.
@@ -555,6 +555,7 @@ are per in-game hour.
 | `purifier.auto.hysteresis` | 20 | How far under a step the AQI must fall before Auto steps down |
 | `purifier.filter-capacity` | 2400 | What a filter holds, µg/m³ caught at `reference-cells`, pollen weighted. A few in-game days beside a campfire |
 | `purifier.maximum-life-days` | 60 | In-game days a filter lasts running nonstop on High in perfectly clean air; slower speeds last longer |
+| `purifier.auto-change-filter` | true | A purifier changes a full filter for a fresh one by itself. `false`: it stops until a player replaces the coral |
 | `purifier.pollen-weight` | 0.5 | How much a grain/m³ of pollen fills the filter against a µg/m³ of particles |
 | `biomes` | none | Your own outdoor air per biome: `minecraft:plains: { pollen: 40 }`. Values left out keep EZvac's |
 

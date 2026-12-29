@@ -156,6 +156,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
                 case "temperature", "temp" -> temperature(player);
                 case "hud" -> hud(player, args);
                 case "list" -> list(player);
+                case "purifiers" -> purifiers(player);
                 case "info" -> info(player);
                 case "create" -> { if (requireAdmin(player)) create(player, args); }
                 case "thermostat" -> { if (requireAdmin(player)) thermostat(player, args); }
@@ -458,6 +459,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         AirPurifier purifier = new AirPurifier(position, BlockKey.of(iron.getLocation()),
                 BlockKey.of(filter.getLocation()), label, AirPurifier.Mode.AUTO);
         purifier.readFilter(below);
+        if (units.air().settings().purifier().autoChange()) purifier.changeFilter();
         registerUnit(player, purifier);
         if (purifier.installed() != AirPurifier.Filter.FRESH)
             player.sendMessage(Lang.message(below.isAir() ? "command.create.purifier.waits-empty"
@@ -1036,6 +1038,29 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    /** Every air purifier in the world and how it is doing, whether or not anyone is near it. */
+    private void purifiers(Player player) {
+        List<AirPurifier> here = registry.purifiers().stream()
+                .filter(purifier -> purifier.position().worldId().equals(player.getWorld().getUID()))
+                .sorted(java.util.Comparator.comparing(AirPurifier::position)).toList();
+        if (here.isEmpty()) { player.sendMessage(Lang.message("command.purifiers.none")); return; }
+        player.sendMessage(Lang.message("command.purifiers.title"));
+        for (AirPurifier purifier : here) {
+            AirQualityModel.Air air = purifier.lastAir();
+            player.sendMessage(Lang.message("command.purifiers.line", arg("name", purifier.label()),
+                    arg("at", SystemNames.at(purifier.position())),
+                    arg("air", air.known() ? AirText.aqi(air) : "AQI --"),
+                    arg("fan", purifier.running() ? purifier.modeText()
+                            : Lang.text(Lang.key("names.state", purifier.state().name()))),
+                    arg("filter", purifier.installed() == AirPurifier.Filter.MISSING ? 0
+                            : Math.round(purifier.filter() * 100)),
+                    arg("changed", purifier.filtersChanged()))
+                    .append(purifier.unit().isChunkLoaded() ? Component.empty()
+                            : Lang.message(plugin.settings().unloadedDevices() ? "command.list.running-unloaded"
+                            : "command.list.unloaded")));
+        }
+    }
+
     /** Where a headless system can be found: its first unit, else its first vent, else a sign. */
     private BlockKey anchor(SystemId system) {
         List<EquipmentUnit> equipment = registry.equipmentFor(system);
@@ -1360,6 +1385,8 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
                 : purifier.mode().displayName();
         player.sendMessage(Lang.message("command.purifier.state", arg("fan", fan), arg("state", Lang.text(Lang.key("names.state", purifier.state().name()))),
                 arg("filter", filter)));
+        if (units.air().settings().purifier().autoChange())
+            player.sendMessage(Lang.message("command.purifier.changes-own", arg("count", purifier.filtersChanged())));
         AirQualityModel.Air air = purifier.lastAir();
         if (air.known()) {
             player.sendMessage(Lang.message("command.temperature.air-quality", arg("air", airLine(air))));
@@ -1615,6 +1642,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
                 if (hud) lines.add(help("/hvac hud [on|off]", "command.help.index.hud"));
                 lines.add(help("/hvac info", "command.help.index.info"));
                 lines.add(help("/hvac list", "command.help.index.list"));
+                lines.add(help("/hvac purifiers", "command.help.index.purifiers"));
                 lines.add(help("/hvac season", "command.help.index.season"));
                 lines.add(help("/hvac wind", "command.help.index.wind"));
                 lines.add(help("/hvac forecast", "command.help.index.forecast"));
@@ -1633,7 +1661,7 @@ public final class HvacCommand implements CommandExecutor, TabCompleter {
 
     /** The first word's completions: only what the sender can run. */
     static List<String> subcommands(boolean hud, boolean admin) {
-        List<String> words = new ArrayList<>(List.of("help", "temperature", "list", "info", "season", "wind",
+        List<String> words = new ArrayList<>(List.of("help", "temperature", "list", "purifiers", "info", "season", "wind",
                 "forecast"));
         if (hud) words.add("hud");
         if (admin) words.addAll(List.of("create", "thermostat", "equipment", "link-tool", "rename", "remove", "frost",

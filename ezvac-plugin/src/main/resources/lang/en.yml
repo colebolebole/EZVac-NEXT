@@ -196,6 +196,10 @@ command:
     equipment: "<gray> | equipment </gray><white><running>/<total>"
     running-unloaded: "<gray> | running unloaded"
     unloaded: "<gray> | unloaded"
+  purifiers:
+    "none": "<gray>No air purifiers exist in this world."
+    title: "<gold>Air purifiers:"
+    line: "<white><name> (<at>)</white><gray> | </gray><white><air></white><gray> | </gray><white><fan></white><gray> | filter </gray><white><filter>%</white><gray> | filters changed: </gray><white><changed></white>"
   info:
     not-linked: "<gray> | Not linked"
     system: "<gray> | System: </gray><white><system>"
@@ -270,6 +274,7 @@ command:
     auto: "Auto"
     auto-running: "Auto, running <speed>"
     state: "<gray>Fan: </gray><white><fan></white><gray> | State: </gray><white><state></white><gray> | Filter: </gray><white><filter>"
+    changes-own: "<gray>Changes its own filter. Changed so far: </gray><white><count>"
     unmeasured: "<gray>Air: not measured yet."
     air-off: "<gray>Air quality is switched off on this server (air-quality.enabled)."
   climate-unit:
@@ -337,6 +342,7 @@ command:
       hud: "show or hide the on-screen climate HUD"
       info: "the device you look at"
       list: "the systems in this world"
+      purifiers: "every air purifier in this world, near or not"
       season: "the season and how much it warms or cools outside"
       wind: "today's wind, the wind here, and the next days'"
       forecast: "the next seven days, from a weather station near you"

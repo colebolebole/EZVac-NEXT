@@ -20,7 +20,8 @@ import java.util.Map;
  * the air it reads. The filter fills with what it catches, faster the dirtier
  * the air; when it is full the coral dies. The player breaks the dead coral
  * and places a fresh tube coral block, and the purifier starts again with a
- * new filter. It can also be made with no filter in yet (3.2 HOTFIX 1), and
+ * new filter; unless the server has it change its own filter, as it does by
+ * default (EZVac Next 1.1.0). It can also be made with no filter in yet (3.2 HOTFIX 1), and
  * the first tube coral placed under it is a fresh filter.
  */
 public final class AirPurifier extends ClimateUnit {
@@ -60,6 +61,16 @@ public final class AirPurifier extends ClimateUnit {
      * taken for a new filter.
      */
     private boolean spentUnseen;
+    /** How many filters it has changed for itself. */
+    private int filtersChanged;
+    /**
+     * Its own space as it was when last in reach, which it goes on cleaning
+     * while its chunk is unloaded: how big it was (0: never seen), what its
+     * fires gave off an hour, and the air outside.
+     */
+    private int seenCells;
+    private AirQualityModel.Air seenSources = AirQualityModel.Air.UNKNOWN;
+    private AirQualityModel.Air seenOutdoors = AirQualityModel.Air.UNKNOWN;
     private Mode mode;
     /** The fan speed it runs at: its mode's, or the one Auto picked; never AUTO. Auto's isn't saved. */
     private Mode speed;
@@ -168,6 +179,39 @@ public final class AirPurifier extends ClimateUnit {
 
     public boolean spentUnseen() { return spentUnseen; }
 
+    public int filtersChanged() { return filtersChanged; }
+
+    /**
+     * Changes a full filter for a fresh one by itself; its dead coral lives
+     * again once its chunk is loaded. One that was taken out isn't replaced.
+     *
+     * @return true when it changed one
+     */
+    public boolean changeFilter() {
+        if (installed != Filter.SPENT) return false;
+        filter = 1.0;
+        installed = Filter.FRESH;
+        spentUnseen = false;
+        filtersChanged++;
+        if (!filterBlock().isChunkLoaded()) return true;
+        Location location = filterBlock().location();
+        if (location != null && location.getBlock().getType() == SPENT_FILTER)
+            location.getBlock().setType(FILTER, false);
+        return true;
+    }
+
+    /** Notes its own space while it is in reach, to go on cleaning it once it isn't. */
+    public void sawSpace(int cells, AirQualityModel.Air sources, AirQualityModel.Air outdoors) {
+        if (cells <= 0 || !sources.known() || !outdoors.known()) return;
+        seenCells = cells;
+        seenSources = sources;
+        seenOutdoors = outdoors;
+    }
+
+    public int seenCells() { return seenCells; }
+    public AirQualityModel.Air seenSources() { return seenSources; }
+    public AirQualityModel.Air seenOutdoors() { return seenOutdoors; }
+
     @Override
     public boolean control(double humidity, ClimateSettings settings) {
         return control(lastAir(), settings.airQuality());
@@ -234,7 +278,7 @@ public final class AirPurifier extends ClimateUnit {
      *
      * @param captured what this purifier took out, in µg/m³ (grains/m³ for pollen) of a space of the reference size
      * @param hours    in-game hours it ran
-     * @return true when this filled the filter, which then stops the purifier
+     * @return true when this filled the filter, which then stops the purifier; one that changes its own runs on
      */
     public boolean wear(AirQualityModel.Air captured, double hours, AirQualitySettings.Purifier settings) {
         if (!filterUsable()) return false;
@@ -246,6 +290,10 @@ public final class AirPurifier extends ClimateUnit {
         filter = Math.max(0.0, filter - used);
         if (filter > 0.0) return false;
         installed = Filter.SPENT;
+        if (settings.autoChange()) {
+            changeFilter();
+            return false;
+        }
         running = false;
         return true;
     }
@@ -270,6 +318,13 @@ public final class AirPurifier extends ClimateUnit {
         map.put("mode", mode.name());
         map.put("filterLife", filter);
         if (spentUnseen) map.put("spentUnseen", true);
+        if (installed == Filter.MISSING) map.put("filterMissing", true);
+        if (filtersChanged > 0) map.put("filtersChanged", filtersChanged);
+        if (seenCells > 0) {
+            map.put("seenCells", seenCells);
+            seenSources.write(map, "seenSources");
+            seenOutdoors.write(map, "seenOutdoors");
+        }
         writeZone(map);
         return map;
     }
@@ -282,6 +337,10 @@ public final class AirPurifier extends ClimateUnit {
                 number(map, "filterLife", 1.0), number(map, "zoneDewPointF", Double.NaN));
         purifier.readZoneAir(map);
         purifier.spentUnseen = bool(map, "spentUnseen", false);
+        if (bool(map, "filterMissing", false)) purifier.installed = Filter.MISSING;
+        purifier.filtersChanged = (int) Math.max(0, number(map, "filtersChanged", 0));
+        purifier.sawSpace((int) number(map, "seenCells", 0), AirQualityModel.Air.read(map, "seenSources"),
+                AirQualityModel.Air.read(map, "seenOutdoors"));
         return purifier;
     }
 }

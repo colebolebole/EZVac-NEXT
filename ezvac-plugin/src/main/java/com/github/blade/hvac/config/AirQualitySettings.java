@@ -129,9 +129,16 @@ public record AirQualitySettings(boolean enabled, int referenceCells, Rates sett
      * @param filterCapacity  µg/m³ at the reference size a filter holds: what it captures, pollen weighted
      * @param maximumLifeDays in-game days a filter lasts running nonstop on High in perfectly clean air
      * @param pollenWeight    how much a grain/m³ of pollen fills the filter against a µg/m³ of particles
+     * @param autoChange      whether a full filter is changed for a fresh one by itself; false, a player changes it
      */
     public record Purifier(int range, int maximumCells, Rates rate, Speeds speeds, Auto auto, double filterCapacity,
-                           double maximumLifeDays, double pollenWeight) {
+                           double maximumLifeDays, double pollenWeight, boolean autoChange) {
+        /** With filters changed by hand, as before EZVac Next 1.1.0. */
+        public Purifier(int range, int maximumCells, Rates rate, Speeds speeds, Auto auto, double filterCapacity,
+                        double maximumLifeDays, double pollenWeight) {
+            this(range, maximumCells, rate, speeds, auto, filterCapacity, maximumLifeDays, pollenWeight, false);
+        }
+
         public Purifier {
             if (range < 1 || range > 64) throw new IllegalArgumentException("air-quality.purifier.range must be 1-64");
             if (maximumCells < 1)
@@ -184,7 +191,7 @@ public record AirQualitySettings(boolean enabled, int referenceCells, Rates sett
                 new PollenLevels(20.0, 80.0, 200.0),
                 new Purifier(30, 50_000, new Rates(2.5, 2.5, 3.0), new Speeds(0.35, 0.65, 1.0),
                         new Auto(50, 100, AirQualityIndex.PollenLevel.MODERATE, AirQualityIndex.PollenLevel.HIGH, 20),
-                        2_400.0, 60.0, 0.5),
+                        2_400.0, 60.0, 0.5, true),
                 Map.of());
     }
 
@@ -235,7 +242,8 @@ public record AirQualitySettings(boolean enabled, int referenceCells, Rates sett
                                 config.getInt(root + "purifier.auto.hysteresis", p.auto().hysteresis())),
                         config.getDouble(root + "purifier.filter-capacity", p.filterCapacity()),
                         config.getDouble(root + "purifier.maximum-life-days", p.maximumLifeDays()),
-                        config.getDouble(root + "purifier.pollen-weight", p.pollenWeight()))),
+                        config.getDouble(root + "purifier.pollen-weight", p.pollenWeight()),
+                        config.getBoolean(root + "purifier.auto-change-filter", p.autoChange()))),
                 biomes(config.getConfigurationSection(root + "biomes"), warn),
                 section("air-quality.outdoor-smoke", d.outdoorSmoke, warn, () -> new OutdoorSmoke(
                         config.getBoolean(root + "outdoor-smoke.enabled", d.outdoorSmoke.enabled()),

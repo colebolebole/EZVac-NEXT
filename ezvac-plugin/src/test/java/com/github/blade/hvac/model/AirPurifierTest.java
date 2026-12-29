@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class AirPurifierTest {
     private static final UUID WORLD = UUID.fromString("0b6c3f0e-6a77-4f3e-9d6b-2f1c9a7e4d10");
     private static final AirQualitySettings SETTINGS = AirQualitySettings.defaults();
+    private static final AirQualitySettings.Purifier OWN = SETTINGS.purifier();
+    /** With filters changed by hand. */
+    private static final AirQualitySettings.Purifier BY_HAND = new AirQualitySettings.Purifier(OWN.range(),
+            OWN.maximumCells(), OWN.rate(), OWN.speeds(), OWN.auto(), OWN.filterCapacity(), OWN.maximumLifeDays(),
+            OWN.pollenWeight());
     private static final Air CLEAN = new Air(2, 2, 0);
 
     private static AirPurifier purifier(Mode mode) {
@@ -131,7 +136,7 @@ class AirPurifierTest {
         AirPurifier idle = purifier(Mode.HIGH);
         for (int day = 0; day < 59; day++) idle.wear(Air.NONE, 24.0, SETTINGS.purifier());
         assertTrue(idle.filterUsable(), "on High in perfectly clean air it lasts nearly its maximum life");
-        idle.wear(Air.NONE, 24.0, SETTINGS.purifier());
+        idle.wear(Air.NONE, 24.0, BY_HAND);
         assertFalse(idle.filterUsable(), "but no longer");
         AirPurifier slow = purifier(Mode.LOW);
         for (int day = 0; day < 100; day++) slow.wear(Air.NONE, 24.0, SETTINGS.purifier());
@@ -143,7 +148,7 @@ class AirPurifierTest {
         AirPurifier purifier = purifier(Mode.AUTO);
         purifier.control(aqi(200), SETTINGS);
         assertTrue(purifier.running());
-        assertTrue(purifier.wear(new Air(3_000, 0, 0), 1.0, SETTINGS.purifier()));
+        assertTrue(purifier.wear(new Air(3_000, 0, 0), 1.0, BY_HAND));
         assertFalse(purifier.running());
         assertEquals(0.0, purifier.filter());
         assertEquals(ClimateUnit.State.FILTER_SPENT, purifier.state());
@@ -162,6 +167,26 @@ class AirPurifierTest {
         purifier.readFilter(Material.AIR);
         assertFalse(purifier.readFilter(AirPurifier.FILTER), "a part-used filter put back is not new");
         assertEquals(left, purifier.filter(), "and keeps what it had left");
+    }
+
+    @Test
+    void itChangesItsOwnFullFilterAndRunsOn() {
+        assertTrue(OWN.autoChange(), "the default");
+        AirPurifier purifier = purifier(Mode.AUTO);
+        purifier.control(aqi(200), SETTINGS);
+        assertFalse(purifier.wear(new Air(3_000, 0, 0), 1.0, OWN), "nothing for a player to do");
+        assertTrue(purifier.running());
+        assertEquals(1.0, purifier.filter());
+        assertEquals(1, purifier.filtersChanged());
+        assertEquals(1, AirPurifier.fromMap(purifier.toMap()).filtersChanged());
+        assertFalse(purifier.changeFilter(), "only a full one");
+
+        purifier.readFilter(AirPurifier.SPENT_FILTER);
+        assertTrue(purifier.changeFilter(), "one already full, from before");
+        assertTrue(purifier.filterUsable());
+        purifier.readFilter(Material.AIR);
+        assertFalse(purifier.changeFilter(), "one taken out stays out");
+        assertEquals(ClimateUnit.State.NO_FILTER, AirPurifier.fromMap(purifier.toMap()).state(), "across a restart too");
     }
 
     @Test

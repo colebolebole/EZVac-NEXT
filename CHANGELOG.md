@@ -2,6 +2,30 @@
 
 All notable changes to EZvac are recorded here.
 
+## EZVac Next 1.1.0
+
+Swap the jar to upgrade from 1.0.0. The save (format 8) and the API (1.15) are
+unchanged.
+
+### Added
+
+- **Air purifiers change their own filters.** A full filter is replaced by a
+  fresh one at no cost, and the purifier runs on. Purifiers already stopped by
+  a spent filter start again. `air-quality.purifier.auto-change-filter: false`
+  keeps changing them by hand.
+- **`/hvac purifiers`** lists every air purifier in your world, near or not:
+  its AQI, fan, filter, and how many filters it has changed.
+
+### Changed
+
+- **Purifiers in a space of their own run while nobody is near,** as those in a
+  system's room already did.
+
+### Fixed
+
+- A purifier whose filter was taken out no longer runs without one after a
+  restart, until its chunk loads.
+
 ## EZVac Next 1.0.0
 
 Based on EZvac BETA 1.2 HOTFIX 1. Swap the jar to upgrade from it.
